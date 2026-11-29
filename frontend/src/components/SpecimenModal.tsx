@@ -214,7 +214,7 @@ export function SpecimenModal({
                   aria-pressed={showReticle}
                   className={`inline-flex h-7 items-center gap-1 border px-2 font-mono text-[10px] tracking-[0.12em] uppercase ${
                     showReticle
-                      ? 'border-[#C8F04B] bg-[#C8F04B] font-bold text-[#0A0C0E]'
+                      ? 'border-isx-signal bg-isx-signal font-bold text-isx-on-signal'
                       : 'border-[#262C31] bg-[#111417] text-[#F2F4F3] hover:bg-[#1C2126]'
                   }`}
                   title="切换光学标尺网格"

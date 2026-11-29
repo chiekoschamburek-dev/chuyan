@@ -72,9 +72,34 @@
   --isx-ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* ---------- 四套预设：只切 Token，不改组件 ---------- */
+/* ---------- 五套预设：只切 Token，不改组件 ---------- */
 :root[data-isx-preset="standard"] {
+  color-scheme: dark;
   --isx-row: 32px;
+  --isx-cut: 8px;
+  --isx-pad: 16px;
+  --isx-readout-size: 20px;
+  --isx-dur: 140ms;
+}
+
+/* 黄白日间工业预设：纯白仪表面 + 暖白底 + 终末地工业黄信号填充 */
+:root[data-isx-preset="daylight"] {
+  color-scheme: light;
+  --isx-page: #F7F7F3;
+  --isx-panel: #FFFFFF;
+  --isx-raised: #EFEFE8;
+  --isx-text: #111315;
+  --isx-text-2: #484F56;
+  --isx-text-3: #5D656D;
+  --isx-line: #687077;
+  --isx-line-weak: #DBDCD5;
+  --isx-signal: #F5CE00;
+  --isx-signal-hover: #E3BE00;
+  --isx-on-signal: #111315;
+  --isx-nominal: #5D656D;
+  --isx-caution: #B8520A;
+  --isx-interrupt: #C42820;
+  --isx-row: 34px;
   --isx-cut: 8px;
   --isx-pad: 16px;
   --isx-readout-size: 20px;
@@ -649,20 +674,35 @@
   background-size: 16px 16px;
 }
 
+:root[data-isx-preset="daylight"] .isx-hazard-bar {
+  background-color: #F3F2EA;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M-4,4 L4,-4 M0,16 L16,0 M12,20 L20,12' stroke='%23F5CE00' stroke-opacity='0.48' stroke-width='4'/%3E%3C/svg%3E");
+}
+
 /* ---------- 极弱工程标尺网格（纯 SVG 1px 细线，用于画布与投料舱） ---------- */
 .isx-tech-grid {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%2366737B' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 32px 32px;
 }
 
-:root[data-isx-preset="cold-store"] .isx-tech-grid {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%234A545C' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+:root[data-isx-preset="cold-store"] .isx-tech-grid,
+:root[data-isx-preset="daylight"] .isx-tech-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%23484F56' stroke-opacity='0.075' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+:root[data-isx-preset="daylight"] .isx-datum-line {
+  height: 2px;
+  border-bottom: 1px solid #111315;
 }
 
 /* ---------- 光学标尺网格（SVG 1px 细线，仅用于矿样放大检定视窗） ---------- */
 .isx-reticle {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23C8F04B' stroke-opacity='0.24' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 40px 40px;
+}
+
+:root[data-isx-preset="daylight"] .isx-reticle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23F5CE00' stroke-opacity='0.3' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /* ---------- 两级分组表头（50-data.md §2：唯一允许的 2px 表头分组线） ---------- */

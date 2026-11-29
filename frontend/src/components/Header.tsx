@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, RefreshCw, Settings2, Terminal, X } from 'lucide-react'
+import { Activity, Moon, RefreshCw, Settings2, Sun, Terminal, X } from 'lucide-react'
 import { BrandMark } from './BrandMark'
 import { getApiBaseUrl, getDefaultApiBaseUrl, setApiBaseUrl } from '../lib/api'
 import { getLocalTimezoneOffset } from '../lib/format'
-import { stamp } from '../lib/isx'
+import { stamp, type IsxPreset } from '../lib/isx'
 
 export type ActiveTab = 'import' | 'archive' | 'batch'
 
 interface HeaderProps {
+  preset: IsxPreset
+  onToggleDaylight: () => void
   activeTab: ActiveTab
   onSelectTab: (tab: ActiveTab) => void
   backendOnline: boolean | null
@@ -22,6 +24,8 @@ interface HeaderProps {
 }
 
 export function Header({
+  preset,
+  onToggleDaylight,
   activeTab,
   onSelectTab,
   backendOnline,
@@ -154,6 +158,27 @@ export function Header({
           <span className="isx-num hidden border border-isx-line-weak bg-isx-panel px-2.5 py-1.5 text-[11px] text-isx-text2 xl:inline-block">
             {clockText} UTC{tzOffset.replace(':00', '')}
           </span>
+
+          {/* Instant Yellow-White Daylight / Dark Mode Toggle */}
+          <button
+            type="button"
+            onClick={onToggleDaylight}
+            aria-pressed={preset === 'daylight'}
+            className="isx-btn isx-btn--sm"
+            title={preset === 'daylight' ? '切换至暗墨标准主题 (STANDARD)' : '切换至黄白日间主题 (DAYLIGHT)'}
+          >
+            {preset === 'daylight' ? (
+              <>
+                <Sun className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">日间</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">暗色</span>
+              </>
+            )}
+          </button>
 
           {/* Alarm & Telemetry Log Trigger (50-data.md §5: signal-filled square unread count) */}
           <button

@@ -151,7 +151,7 @@ export function BootSequence({ visible, backendOnline, onComplete }: BootSequenc
             <button
               type="button"
               onClick={onComplete}
-              className="isx-micro text-isx-text underline decoration-isx-line underline-offset-4 hover:text-isx-signal"
+              className="isx-micro px-1 py-0.5 text-isx-text underline decoration-isx-line underline-offset-4 hover:bg-isx-signal hover:text-isx-on-signal hover:no-underline"
             >
               SKIP &gt;
             </button>

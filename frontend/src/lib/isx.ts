@@ -1,8 +1,9 @@
-export type IsxPreset = 'standard' | 'cold-store' | 'site' | 'night-shift'
+export type IsxPreset = 'standard' | 'daylight' | 'cold-store' | 'site' | 'night-shift'
 export type IsxState = 'NOMINAL' | 'CAUTION' | 'INTERRUPT'
 
 export const ISX_PRESETS: ReadonlyArray<{ id: IsxPreset; label: string; zh: string }> = [
-  { id: 'standard', label: 'STANDARD', zh: '标准控台' },
+  { id: 'standard', label: 'STANDARD', zh: '标准暗墨' },
+  { id: 'daylight', label: 'DAYLIGHT', zh: '黄白日间' },
   { id: 'cold-store', label: 'COLD-STORE', zh: '冷白档案' },
   { id: 'site', label: 'SITE', zh: '现场工位' },
   { id: 'night-shift', label: 'NIGHT-SHIFT', zh: '夜间值守' },

@@ -180,6 +180,11 @@ export function App() {
     [appendLog],
   )
 
+  const handleToggleDaylight = useCallback(() => {
+    const next: IsxPreset = preset === 'daylight' ? 'standard' : 'daylight'
+    handleSelectPreset(next)
+  }, [preset, handleSelectPreset])
+
   const handleImportSuccess = useCallback(
     (batch: ImportResult) => {
       setRecentBatches(saveRecentBatch(batch))
@@ -268,6 +273,8 @@ export function App() {
       />
 
       <Header
+        preset={preset}
+        onToggleDaylight={handleToggleDaylight}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         backendOnline={backendOnline}
@@ -404,7 +411,7 @@ export function App() {
               href={docsUrl}
               target="_blank"
               rel="noreferrer"
-              className="isx-micro text-isx-text underline decoration-isx-line underline-offset-4 hover:text-isx-signal"
+              className="isx-micro px-1 py-0.5 text-isx-text underline decoration-isx-line underline-offset-4 hover:bg-isx-signal hover:text-isx-on-signal hover:no-underline"
             >
               OPENAPI
             </a>
