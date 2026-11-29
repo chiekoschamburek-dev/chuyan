@@ -7,11 +7,14 @@ from uuid import UUID, uuid4
 
 from fastapi import FastAPI, File, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
-from .imports import InvalidImport, import_images
+from .imports import MAX_IMPORT_BYTES, InvalidImport, import_images
 from .inference import Predictor, predict
 from .schemas import ImportResult, RecordPage, RecordStatus
 from .storage import Store, utc_iso
+
+MAX_SQLITE_INTEGER = 2**63 - 1
 
 
 def create_app(data_dir: Path | None = None, predictor: Predictor = predict) -> FastAPI:
@@ -24,6 +27,7 @@ def create_app(data_dir: Path | None = None, predictor: Predictor = predict) -> 
         yield
 
     app = FastAPI(title="雏燕矿种识别后端", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(RequestBodyLimitMiddleware, max_body_size=MAX_IMPORT_BYTES)
     origins = [
         origin.strip()
         for origin in os.getenv("CHUYAN_CORS_ORIGINS", "").split(",")
@@ -48,13 +52,17 @@ def create_app(data_dir: Path | None = None, predictor: Predictor = predict) -> 
         created_at, items = result
         return ImportResult(id=import_id, created_at=created_at, items=items)
 
-    @app.post("/imports", status_code=201)
+    @app.post(
+        "/imports",
+        status_code=201,
+        responses={413: {"description": "Request body exceeds the upload size limit"}},
+    )
     def add_import(
         manifest: Annotated[UploadFile, File(description="UTF-8 CSV manifest")],
-        files: Annotated[list[UploadFile], File(description="Image files")],
+        files: Annotated[list[UploadFile] | None, File(description="Image files")] = None,
     ) -> ImportResult:
         try:
-            items = import_images(manifest, files, predictor)
+            items = import_images(manifest, files or [], predictor)
         except InvalidImport as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -73,7 +81,7 @@ def create_app(data_dir: Path | None = None, predictor: Predictor = predict) -> 
         captured_to: datetime | None = None,
         status: RecordStatus | None = None,
         limit: Annotated[int, Query(ge=1, le=100)] = 50,
-        offset: Annotated[int, Query(ge=0)] = 0,
+        offset: Annotated[int, Query(ge=0, le=MAX_SQLITE_INTEGER)] = 0,
     ) -> RecordPage:
         try:
             start = utc_iso(captured_from) if captured_from else None

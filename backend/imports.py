@@ -13,6 +13,8 @@ from .storage import ImportedImage, utc_iso
 MAX_ITEMS = 20
 MAX_CSV_BYTES = 128 * 1024
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+# Reserve 1 MiB for the CSV and multipart overhead in a full batch.
+MAX_IMPORT_BYTES = MAX_ITEMS * MAX_IMAGE_BYTES + 1024 * 1024
 MAX_PIXELS = 16_000_000
 _REQUIRED_COLUMNS = {"filename", "declarant", "plate_number", "captured_at"}
 _IMAGE_FORMATS = ("JPEG", "PNG", "WEBP", "BMP")
@@ -34,6 +36,8 @@ def parse_manifest(file: UploadFile) -> dict[str, dict[str, str]]:
             raise InvalidImport("The CSV must contain filename, declarant, plate_number and captured_at")
         rows = {}
         for row in reader:
+            if None in row:
+                raise InvalidImport(f"CSV line {reader.line_num} has more fields than the header")
             filename = (row["filename"] or "").strip()
             if not filename or "/" in filename or "\\" in filename or filename in {".", ".."}:
                 raise InvalidImport("CSV filenames must be plain filenames")
@@ -59,6 +63,9 @@ def import_images(manifest: UploadFile, files: list[UploadFile], predictor: Pred
         if filename in uploads:
             raise InvalidImport(f"Duplicate uploaded filename: {filename}")
         uploads[filename] = upload
+
+    if not metadata and not uploads:
+        raise InvalidImport("An import must contain at least one CSV row or image file")
 
     return [
         process_image(filename, metadata.get(filename), uploads.get(filename), predictor)

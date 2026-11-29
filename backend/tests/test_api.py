@@ -1,9 +1,12 @@
+from asyncio import run
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from httpx import ASGITransport, AsyncClient
 from PIL import Image
 
 from backend.inference import Prediction
@@ -99,3 +102,102 @@ class ImportApiTest(TestCase):
             self.assertEqual(client.get("/openapi.json").status_code, 200)
             naive = client.get("/records", params={"captured_from": "2026-11-29T10:00:00"})
             self.assertEqual(naive.status_code, 422)
+
+    def test_manifest_only_returns_and_persists_missing_images(self):
+        manifest = MANIFEST + "other.png,示例申报人,京B12345,2026-11-29T11:00:00+08:00\n"
+        with TestClient(create_app(self.data_dir)) as client:
+            result = client.post(
+                "/imports",
+                files={"manifest": ("manifest.csv", manifest.encode("utf-8"), "text/csv")},
+            )
+            self.assertEqual(result.status_code, 201, result.text)
+            batch = result.json()
+            self.assertEqual(
+                [(item["filename"], item["status"], item["error_code"]) for item in batch["items"]],
+                [("sample.png", "failed", "missing_image"), ("other.png", "failed", "missing_image")],
+            )
+            self.assertEqual(client.get(f"/imports/{batch['id']}").json(), batch)
+            self.assertEqual(client.get("/records").json()["total"], 2)
+
+    def test_empty_manifest_without_images_does_not_create_batch(self):
+        manifest = MANIFEST.splitlines()[0]
+        with TestClient(create_app(self.data_dir)) as client:
+            result = client.post(
+                "/imports", files={"manifest": ("manifest.csv", manifest, "text/csv")}
+            )
+            self.assertEqual(result.status_code, 422)
+            self.assertEqual(result.json()["detail"], "An import must contain at least one CSV row or image file")
+            self.assertEqual(client.get("/records").json()["total"], 0)
+
+    def test_csv_row_with_more_values_than_columns_rejects_entire_batch(self):
+        manifest = MANIFEST + "extra.png,示例申报人,京B12345,2026-11-29T11:00:00+08:00,extra\n"
+        with TestClient(create_app(self.data_dir)) as client:
+            result = upload(client, manifest)
+            self.assertEqual(result.status_code, 422)
+            self.assertIn("line 3", result.json()["detail"])
+            self.assertEqual(client.get("/records").json()["total"], 0)
+
+    def test_pagination_offset_fits_in_sqlite_integer(self):
+        with TestClient(create_app(self.data_dir), raise_server_exceptions=False) as client:
+            uploaded = upload(client)
+            self.assertEqual(uploaded.status_code, 201, uploaded.text)
+            boundary = 2**63 - 1
+            valid = client.get("/records", params={"offset": boundary})
+            self.assertEqual(valid.status_code, 200, valid.text)
+            self.assertEqual(valid.json()["items"], [])
+            self.assertEqual(valid.json()["total"], 1)
+            invalid = client.get("/records", params={"offset": boundary + 1})
+            self.assertEqual(invalid.status_code, 422, invalid.text)
+
+    def test_oversized_content_length_is_rejected_without_reading_body(self):
+        async def send_upload():
+            with patch("backend.main.MAX_IMPORT_BYTES", 1024):
+                app = create_app(self.data_dir)
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                chunks_read = []
+
+                async def upload_body():
+                    chunks_read.append(True)
+                    yield b"x" * 1025
+
+                response = await client.post(
+                    "/imports",
+                    headers={
+                        "Content-Type": "multipart/form-data; boundary=upload",
+                        "Content-Length": "1025",
+                    },
+                    content=upload_body(),
+                )
+                self.assertEqual(response.status_code, 413, response.text)
+                self.assertEqual(chunks_read, [])
+
+        run(send_upload())
+
+    def test_oversized_stream_stops_reading_after_crossing_limit(self):
+        async def send_upload(declared_length: str | None):
+            with patch("backend.main.MAX_IMPORT_BYTES", 1024):
+                app = create_app(self.data_dir)
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                chunks_read = []
+                chunks = (
+                    b'--upload\r\nContent-Disposition: form-data; name="manifest"; '
+                    b'filename="manifest.csv"\r\n\r\n' + b"x" * 800,
+                    b"x" * 256,
+                    b"\r\n--upload--\r\n",
+                )
+
+                async def upload_body():
+                    for chunk in chunks:
+                        chunks_read.append(len(chunk))
+                        yield chunk
+
+                headers = {"Content-Type": "multipart/form-data; boundary=upload"}
+                if declared_length is not None:
+                    headers["Content-Length"] = declared_length
+                response = await client.post("/imports", headers=headers, content=upload_body())
+                self.assertEqual(response.status_code, 413, response.text)
+                self.assertEqual(chunks_read, [len(chunk) for chunk in chunks[:2]])
+
+        for declared_length in (None, "100"):
+            with self.subTest(declared_length=declared_length):
+                run(send_upload(declared_length))
