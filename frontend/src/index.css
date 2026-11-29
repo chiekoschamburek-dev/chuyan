@@ -1,0 +1,721 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+ * frontend-industrial-sci-fi · Token & Structural Geometry Layer
+ * 硬约束：
+ *   1) border-radius 恒为 0
+ *   2) 无 box-shadow、无 linear-gradient / radial-gradient
+ *   3) 切角只切右上 + 左下（4 / 8 / 14px），外框与内层同路径（cut - 1.414px）
+ *   4) 单一强调信号色（--isx-signal，只填充不描边）+ 独立状态通道（nominal / caution / interrupt）
+ *   5) 线宽统一 1px（状态指示条与告警竖条按 20-hud.md 语义除外）
+ * ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  /* ---- 基础色阶 ---- */
+  --isx-ink-950: #07090A;
+  --isx-ink-900: #0A0C0E;
+  --isx-ink-850: #111417;
+  --isx-ink-700: #1C2126;
+  --isx-ink-500: #828E96;
+  --isx-ink-300: #8B979F;
+  --isx-paper-000: #F2F4F3;
+  --isx-paper-100: #E3E7E5;
+
+  /* ---- 语义槽位（默认：standard） ---- */
+  --isx-page: var(--isx-ink-900);
+  --isx-panel: var(--isx-ink-850);
+  --isx-raised: var(--isx-ink-700);
+  --isx-text: var(--isx-paper-000);
+  --isx-text-2: var(--isx-ink-300);
+  --isx-text-3: var(--isx-ink-500);
+  --isx-line: #66737B;
+  --isx-line-weak: #262C31;
+
+  /* ---- 两条独立通道 ---- */
+  --isx-signal: #C8F04B;
+  --isx-signal-hover: #BCE146;
+  --isx-on-signal: #0A0C0E;
+
+  --isx-nominal: #8B979F;
+  --isx-caution: #E8A33D;
+  --isx-interrupt: #E2453C;
+
+  /* ---- 切角几何 ---- */
+  --isx-cut: 8px;
+  --isx-cut-chip: 4px;
+  --isx-cut-panel: 14px;
+  --isx-hairline: 1px;
+
+  /* ---- 排版 ---- */
+  --isx-f-label: "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", sans-serif;
+  --isx-f-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --isx-f-body: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --isx-track: 0.14em;
+
+  /* ---- 间距 / 行高（七档：4 / 8 / 12 / 16 / 24 / 48 / 64） ---- */
+  --isx-row: 32px;
+  --isx-pad: 16px;
+  --isx-readout-size: 20px;
+  --isx-s1: 4px;
+  --isx-s2: 8px;
+  --isx-s3: 12px;
+  --isx-s4: 16px;
+  --isx-s6: 24px;
+  --isx-s12: 48px;
+  --isx-s16: 64px;
+
+  /* ---- 动效 ---- */
+  --isx-dur: 140ms;
+  --isx-tick: 90ms;
+  --isx-enter: 220ms;
+  --isx-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---------- 四套预设：只切 Token，不改组件 ---------- */
+:root[data-isx-preset="standard"] {
+  --isx-row: 32px;
+  --isx-cut: 8px;
+  --isx-pad: 16px;
+  --isx-readout-size: 20px;
+  --isx-dur: 140ms;
+}
+
+:root[data-isx-preset="cold-store"] {
+  color-scheme: light;
+  --isx-page: #F2F4F3;
+  --isx-panel: #E3E7E5;
+  --isx-raised: #D6DCD9;
+  --isx-text: #0A0C0E;
+  --isx-text-2: #4A545C;
+  --isx-text-3: #56626A;
+  --isx-line: #717C83;
+  --isx-line-weak: #CBD2CF;
+  --isx-signal: #5A6D1E;
+  --isx-signal-hover: #4C5D19;
+  --isx-on-signal: #F2F4F3;
+  --isx-nominal: #6E7A82;
+  --isx-caution: #8F5A10;
+  --isx-interrupt: #B22E26;
+  --isx-row: 36px;
+  --isx-cut: 8px;
+  --isx-pad: 20px;
+  --isx-readout-size: 20px;
+  --isx-dur: 160ms;
+}
+
+:root[data-isx-preset="site"] {
+  --isx-page: #07090A;
+  --isx-panel: #111417;
+  --isx-raised: #1C2126;
+  --isx-text: #F2F4F3;
+  --isx-text-2: #8B979F;
+  --isx-text-3: #828E96;
+  --isx-line: #66737B;
+  --isx-line-weak: #262C31;
+  --isx-signal: #C8F04B;
+  --isx-signal-hover: #BCE146;
+  --isx-on-signal: #0A0C0E;
+  --isx-row: 40px;
+  --isx-cut: 4px;
+  --isx-pad: 16px;
+  --isx-readout-size: 32px;
+  --isx-dur: 140ms;
+}
+
+:root[data-isx-preset="night-shift"] {
+  --isx-page: #07090A;
+  --isx-panel: #0A0C0E;
+  --isx-raised: #111417;
+  --isx-text: #E3E7E5;
+  --isx-text-2: #8B979F;
+  --isx-text-3: #828E96;
+  --isx-line: #66737B;
+  --isx-line-weak: #1C2126;
+  --isx-signal: #A6C43E;
+  --isx-signal-hover: #98B536;
+  --isx-on-signal: #0A0C0E;
+  --isx-row: 32px;
+  --isx-cut: 8px;
+  --isx-pad: 16px;
+  --isx-readout-size: 20px;
+  --isx-dur: 90ms;
+}
+
+@theme {
+  --color-isx-page: var(--isx-page);
+  --color-isx-panel: var(--isx-panel);
+  --color-isx-raised: var(--isx-raised);
+  --color-isx-text: var(--isx-text);
+  --color-isx-text2: var(--isx-text-2);
+  --color-isx-text3: var(--isx-text-3);
+  --color-isx-line: var(--isx-line);
+  --color-isx-line-weak: var(--isx-line-weak);
+  --color-isx-signal: var(--isx-signal);
+  --color-isx-signal-hover: var(--isx-signal-hover);
+  --color-isx-on-signal: var(--isx-on-signal);
+  --color-isx-nominal: var(--isx-nominal);
+  --color-isx-caution: var(--isx-caution);
+  --color-isx-interrupt: var(--isx-interrupt);
+  --font-sans: var(--isx-f-body);
+  --font-mono: var(--isx-f-num);
+}
+
+/* ---------- 全局零圆角复位 ---------- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-radius: 0 !important;
+  }
+
+  html,
+  body {
+    margin: 0;
+    background: var(--isx-page);
+    color: var(--isx-text);
+    font: 400 13px/1.45 var(--isx-f-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--isx-signal);
+    color: var(--isx-on-signal);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--isx-signal);
+    outline-offset: 1px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* ---------- 切角容器：外框线色 + 内层 inset 1px（cut - 1.414px） ---------- */
+.isx-cut,
+.isx-card,
+.isx-panel {
+  --c: var(--isx-cut);
+  --surface: var(--isx-panel);
+  --border-col: var(--isx-line);
+  position: relative;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c))
+  );
+  background: var(--border-col);
+}
+
+.isx-cut::before,
+.isx-card::before,
+.isx-panel::before {
+  --ci: calc(var(--c) - 1.414px);
+  content: "";
+  position: absolute;
+  inset: var(--isx-hairline);
+  z-index: 0;
+  pointer-events: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--ci)) 0,
+    100% var(--ci),
+    100% 100%,
+    var(--ci) 100%,
+    0 calc(100% - var(--ci))
+  );
+  background: var(--surface);
+}
+
+.isx-cut > *,
+.isx-card > *,
+.isx-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.isx-cut--chip {
+  --c: var(--isx-cut-chip);
+}
+
+.isx-panel {
+  --c: var(--isx-cut-panel);
+  padding: var(--isx-pad);
+}
+
+.isx-card {
+  --c: var(--isx-cut);
+  padding: var(--isx-pad);
+}
+
+.isx-card--flush,
+.isx-panel--flush {
+  padding: 0;
+}
+
+.isx-card--raised {
+  --surface: var(--isx-raised);
+}
+
+.isx-card--interactive {
+  transition: background-color 0ms linear;
+}
+
+.isx-card--interactive:hover {
+  --surface: var(--isx-raised);
+}
+
+.isx-card--active {
+  --surface: var(--isx-raised);
+  --border-col: var(--isx-text-2);
+}
+
+/* ---------- HUD 分区标题 ---------- */
+.isx-zone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--isx-s3);
+  padding-bottom: var(--isx-s2);
+  border-bottom: var(--isx-hairline) solid var(--isx-line);
+  margin-bottom: var(--isx-s4);
+}
+
+.isx-zone-id {
+  font: 500 10px/1.2 var(--isx-f-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--isx-text-2);
+}
+
+.isx-zone-title {
+  margin: 0;
+  font: 700 13px/1.2 var(--isx-f-body);
+  letter-spacing: 0;
+  color: var(--isx-text);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--isx-s2);
+}
+
+.isx-zone-title span {
+  font: 500 11px/1.2 var(--isx-f-label);
+  letter-spacing: var(--isx-track);
+  text-transform: uppercase;
+  color: var(--isx-text-2);
+  transform: scaleX(1.06);
+  transform-origin: left;
+  display: inline-block;
+}
+
+.isx-zone-count {
+  margin-left: auto;
+  font: 500 10px/1.2 var(--isx-f-num);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--isx-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 字体分工：宽体大写英文标签 / 等宽数字读数 / 中文正文 ---------- */
+.isx-label {
+  font: 500 11px/1.2 var(--isx-f-label);
+  letter-spacing: var(--isx-track);
+  text-transform: uppercase;
+  color: var(--isx-text-2);
+  transform: scaleX(1.06);
+  transform-origin: left;
+  display: inline-block;
+}
+
+.isx-micro {
+  font: 500 10px/1.2 var(--isx-f-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--isx-text-2);
+}
+
+.isx-num {
+  font-family: var(--isx-f-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+}
+
+.isx-readout-value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--isx-s1);
+}
+
+.isx-readout-value .isx-num {
+  font: 700 var(--isx-readout-size)/1.15 var(--isx-f-num);
+  letter-spacing: 0;
+  color: var(--isx-text);
+}
+
+.isx-readout--lg .isx-num {
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.isx-unit {
+  font: 500 10px/1.2 var(--isx-f-label);
+  letter-spacing: 0.14em;
+  color: var(--isx-text-2);
+  text-transform: uppercase;
+}
+
+.isx-readout-meta {
+  font: 500 10px/1.3 var(--isx-f-num);
+  letter-spacing: 0.08em;
+  color: var(--isx-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 真实数据驱动状态条（颜色 0ms 瞬切，宽度 140ms） ---------- */
+.isx-gauge {
+  display: grid;
+  gap: var(--isx-s1);
+}
+
+.isx-gauge-track {
+  height: 2px;
+  width: 100%;
+  background: var(--isx-line-weak);
+  overflow: hidden;
+}
+
+.isx-gauge-fill {
+  height: 2px;
+  width: calc(var(--v, 0) * 100%);
+  background: var(--isx-state, var(--isx-nominal));
+  transition: width var(--isx-dur) var(--isx-ease), background-color 0ms linear;
+}
+
+.isx-gauge[data-state="nominal"] {
+  --isx-state: var(--isx-nominal);
+}
+
+.isx-gauge[data-state="caution"] {
+  --isx-state: var(--isx-caution);
+}
+
+.isx-gauge[data-state="interrupt"] {
+  --isx-state: var(--isx-interrupt);
+}
+
+.isx-gauge[data-state="interrupt"] .isx-gauge-track {
+  height: 4px;
+}
+
+.isx-gauge[data-state="interrupt"] .isx-gauge-fill {
+  height: 4px;
+  animation: isx-breathe 1000ms steps(2, end) infinite;
+}
+
+/* ---------- 语义状态点与告警通道（只传语义，绝不用作按钮强调） ---------- */
+.isx-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--isx-nominal);
+}
+
+.isx-dot[data-state="caution"] {
+  background: var(--isx-caution);
+}
+
+.isx-dot[data-state="interrupt"] {
+  background: var(--isx-interrupt);
+  animation: isx-breathe 1000ms steps(2, end) infinite;
+}
+
+.isx-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--isx-s3);
+  border: var(--isx-hairline) solid var(--isx-line-weak);
+  border-left: 3px solid var(--isx-caution);
+  background: var(--isx-panel);
+  padding: var(--isx-s2) var(--isx-s3);
+  min-height: var(--isx-row);
+}
+
+.isx-alert[data-state="interrupt"] {
+  border-left-width: 4px;
+  border-left-color: var(--isx-interrupt);
+}
+
+.isx-alert[data-state="nominal"] {
+  border-left-color: var(--isx-nominal);
+}
+
+/* ---------- 按钮：唯一信号色只填充 ---------- */
+.isx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--isx-s2);
+  min-height: var(--isx-row);
+  padding: 0 var(--isx-s3);
+  border: var(--isx-hairline) solid var(--isx-line);
+  background: var(--isx-panel);
+  font: 500 11px/1 var(--isx-f-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--isx-text);
+  white-space: nowrap;
+  transition: background-color var(--isx-tick) var(--isx-ease);
+}
+
+.isx-btn:hover:not(:disabled) {
+  background: var(--isx-raised);
+}
+
+.isx-btn:disabled {
+  opacity: 0.42;
+}
+
+.isx-btn--sm {
+  min-height: 26px;
+  padding: 0 var(--isx-s2);
+  font-size: 10px;
+}
+
+.isx-btn--primary {
+  background: var(--isx-signal);
+  border-color: var(--isx-signal);
+  color: var(--isx-on-signal);
+  font-weight: 700;
+}
+
+.isx-btn--primary:hover:not(:disabled) {
+  background: var(--isx-signal-hover);
+  border-color: var(--isx-signal-hover);
+}
+
+.isx-btn[aria-pressed="true"] {
+  background: var(--isx-signal);
+  border-color: var(--isx-signal);
+  color: var(--isx-on-signal);
+  font-weight: 700;
+}
+
+/* ---------- 工业表单输入 ---------- */
+.isx-input {
+  width: 100%;
+  min-height: var(--isx-row);
+  padding: 0 var(--isx-s3);
+  border: var(--isx-hairline) solid var(--isx-line);
+  background: var(--isx-page);
+  color: var(--isx-text);
+  font: 400 13px/1.3 var(--isx-f-body);
+  outline: none;
+}
+
+.isx-input--mono {
+  font-family: var(--isx-f-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.isx-input--auto {
+  width: auto;
+  min-height: 26px;
+  padding: 0 24px 0 8px;
+  font-size: 11px;
+}
+
+.isx-input:focus {
+  border-color: var(--isx-text);
+  outline: 1px solid var(--isx-signal);
+  outline-offset: 0;
+}
+
+.isx-input::placeholder {
+  color: var(--isx-text-3);
+}
+
+.isx-input--caution {
+  border-left: 3px solid var(--isx-caution);
+}
+
+/* ---------- 精密表格 ---------- */
+.isx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.isx-table th,
+.isx-table td {
+  height: var(--isx-row);
+  padding: var(--isx-s2) var(--isx-s3);
+  border-bottom: var(--isx-hairline) solid var(--isx-line-weak);
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.isx-table thead th {
+  font: 500 10px/1.2 var(--isx-f-label);
+  letter-spacing: var(--isx-track);
+  text-transform: uppercase;
+  color: var(--isx-text-2);
+  border-bottom: var(--isx-hairline) solid var(--isx-line);
+  background: var(--isx-panel);
+}
+
+.isx-table tbody tr:hover {
+  background: var(--isx-raised);
+}
+
+.isx-table .num {
+  text-align: right;
+  font-family: var(--isx-f-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 顶栏 / 导航标签 / 底栏 ---------- */
+.isx-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: var(--isx-s16);
+  background: var(--isx-page);
+  border-bottom: var(--isx-hairline) solid var(--isx-line);
+}
+
+.isx-tab {
+  min-height: 32px;
+  padding: 0 var(--isx-s3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--isx-s2);
+  border: var(--isx-hairline) solid var(--isx-line-weak);
+  background: var(--isx-panel);
+  font: 500 11px/1 var(--isx-f-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--isx-text-2);
+  white-space: nowrap;
+  transition: background-color var(--isx-tick) var(--isx-ease);
+}
+
+.isx-tab:hover {
+  background: var(--isx-raised);
+  color: var(--isx-text);
+}
+
+.isx-tab[aria-selected="true"] {
+  background: var(--isx-signal);
+  border-color: var(--isx-signal);
+  color: var(--isx-on-signal);
+  font-weight: 700;
+}
+
+.isx-foot {
+  min-height: 44px;
+  border-top: var(--isx-hairline) solid var(--isx-line);
+  background: var(--isx-page);
+}
+
+/* ---------- 光学标尺网格（SVG 1px 细线，仅用于矿样放大检定视窗） ---------- */
+.isx-reticle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23C8F04B' stroke-opacity='0.24' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 40px 40px;
+}
+
+/* ---------- 动效（仅保留状态呼吸 + 面板入场 220ms） ---------- */
+@keyframes isx-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.68;
+  }
+}
+
+@keyframes isx-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.isx-enter {
+  animation: isx-enter var(--isx-enter) var(--isx-ease) both;
+}
+
+/* ---------- 窄屏重排（720px 以下） ---------- */
+@media (max-width: 720px) {
+  .isx-label {
+    transform: none;
+  }
+  .isx-tab {
+    min-height: 36px;
+    padding: 0 var(--isx-s2);
+  }
+  .isx-btn {
+    min-height: 36px;
+  }
+  .isx-btn--sm {
+    min-height: 30px;
+  }
+}
+
+/* ---------- 动效降级 & 夜间静态中断 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+  .isx-gauge[data-state="interrupt"] .isx-gauge-fill,
+  .isx-dot[data-state="interrupt"] {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+:root[data-isx-preset="night-shift"] .isx-gauge[data-state="interrupt"] .isx-gauge-fill,
+:root[data-isx-preset="night-shift"] .isx-dot[data-state="interrupt"] {
+  animation: none;
+  opacity: 1;
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--isx-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--isx-line-weak);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--isx-line);
+}

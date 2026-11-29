@@ -1,6 +1,6 @@
 # 雏雁矿种识别
 
-`backend/` 提供图片导入、识别接口和历史查询。`frontend/` 留给前端开发。
+`backend/` 提供图片导入、识别接口和历史查询，`frontend/` 提供矿样批量导入、识别档案库与批次核验前端界面。
 
 ## 启动后端
 
@@ -13,6 +13,24 @@ python -m venv .venv
 ```
 
 启动后打开 [交互式 API 文档](http://127.0.0.1:8000/docs) 或读取 [OpenAPI](http://127.0.0.1:8000/openapi.json)。默认数据库是 `backend/data/records.sqlite3`。可用 `CHUYAN_DATA_DIR` 指定数据目录。前端若通过其他源访问，可设置 `CHUYAN_CORS_ORIGINS`，例如 `http://localhost:5173`。多个源用逗号分隔。
+
+## 启动前端
+
+需要 Node.js 20 或以上版本。开发模式下 Vite 已内置 `/api` 代理转发至 `http://127.0.0.1:8000`（无需额外配置跨域；也支持在页面右上角设置中切换直连地址或通过 `VITE_API_BASE_URL` 指定）。
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+打开 [http://127.0.0.1:5173](http://127.0.0.1:5173) 即可使用。运行前端单测与生产构建：
+
+```bash
+cd frontend
+npm test
+npm run build
+```
 
 ## 导入与查询
 
