@@ -516,6 +516,12 @@
   font-weight: 700;
 }
 
+.isx-btn[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--isx-signal-hover);
+  border-color: var(--isx-signal-hover);
+  color: var(--isx-on-signal);
+}
+
 /* ---------- 工业表单输入 ---------- */
 .isx-input {
   width: 100%;
@@ -636,13 +642,46 @@
   background: var(--isx-page);
 }
 
+/* ---------- 工业斜纹警示带（纯 SVG 图案，无 CSS 渐变） ---------- */
+.isx-hazard-bar {
+  background-color: var(--isx-panel);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M-4,4 L4,-4 M0,16 L16,0 M12,20 L20,12' stroke='%2366737B' stroke-opacity='0.22' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+}
+
+/* ---------- 极弱工程标尺网格（纯 SVG 1px 细线，用于画布与投料舱） ---------- */
+.isx-tech-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%2366737B' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 32px 32px;
+}
+
+:root[data-isx-preset="cold-store"] .isx-tech-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%234A545C' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+}
+
 /* ---------- 光学标尺网格（SVG 1px 细线，仅用于矿样放大检定视窗） ---------- */
 .isx-reticle {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23C8F04B' stroke-opacity='0.24' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 40px 40px;
 }
 
-/* ---------- 动效（仅保留状态呼吸 + 面板入场 220ms） ---------- */
+/* ---------- 两级分组表头（50-data.md §2：唯一允许的 2px 表头分组线） ---------- */
+.isx-table thead tr.isx-group-row th {
+  height: 26px;
+  padding: 0 var(--isx-s3);
+  font: 500 9px/1 var(--isx-f-label);
+  letter-spacing: 0.18em;
+  color: var(--isx-text-3);
+  background: var(--isx-page);
+  border-bottom: 1px solid var(--isx-line-weak);
+}
+
+.isx-table th.isx-group-sep,
+.isx-table td.isx-group-sep {
+  border-left: 2px solid var(--isx-line-weak);
+}
+
+/* ---------- 莱茵生命机械动效：基准线展开 / 线性加载扫频 / 单次激光扫帧 ---------- */
 @keyframes isx-breathe {
   from {
     opacity: 1;
@@ -663,8 +702,85 @@
   }
 }
 
+@keyframes isx-datum-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes isx-linear-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes isx-scan-pass {
+  0% {
+    top: 0%;
+    opacity: 1;
+  }
+  92% {
+    top: calc(100% - 2px);
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 2px);
+    opacity: 0;
+  }
+}
+
 .isx-enter {
   animation: isx-enter var(--isx-enter) var(--isx-ease) both;
+}
+
+/* 顶部 1px 信号基准线入场锁止 */
+.isx-datum-line {
+  height: 1px;
+  width: 100%;
+  background: var(--isx-signal);
+  transform-origin: left center;
+  animation: isx-datum-draw var(--isx-enter) var(--isx-ease) both;
+}
+
+/* 线性机械加载轨道（替代一切旋转 spinner） */
+.isx-linear-track {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--isx-line-weak);
+}
+
+.isx-linear-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  height: 2px;
+  background: var(--isx-signal);
+  animation: isx-linear-sweep 420ms linear infinite;
+}
+
+/* 光学视窗单次激光扫描线 */
+.isx-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--isx-signal);
+  pointer-events: none;
+  z-index: 15;
+  animation: isx-scan-pass 460ms linear forwards;
+}
+
+/* 按钮按压 90ms 机械微行程 */
+.isx-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 /* ---------- 窄屏重排（720px 以下） ---------- */

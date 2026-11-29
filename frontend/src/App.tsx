@@ -6,7 +6,9 @@ import {
   IsxStateMachine,
   restorePreset,
   setPreset,
+  stamp,
   type IsxPreset,
+  type IsxState,
   type StateSnapshot,
 } from './lib/isx'
 import {
@@ -21,6 +23,10 @@ import { RecordsArchive } from './components/RecordsArchive'
 import { BatchInspector } from './components/BatchInspector'
 import { SpecimenModal } from './components/SpecimenModal'
 import { ToastStack, type ToastItem } from './components/Toast'
+import { BootSequence } from './components/BootSequence'
+import { TelemetryDrawer, type TelemetryLogEntry } from './components/TelemetryDrawer'
+
+const SESSION_BOOT_KEY = 'chuyan_boot_calibrated'
 
 export function App() {
   const [preset, setActivePreset] = useState<IsxPreset>(() => restorePreset())
@@ -30,8 +36,19 @@ export function App() {
   const [stats, setStats] = useState<ArchiveStats | null>(null)
   const [refreshNonce, setRefreshNonce] = useState(0)
 
+  const [bootVisible, setBootVisible] = useState(() => {
+    try {
+      return !sessionStorage.getItem(SESSION_BOOT_KEY)
+    } catch {
+      return false
+    }
+  })
+
   const stateMachineRef = useRef<IsxStateMachine>(new IsxStateMachine('NOMINAL'))
   const [hudState, setHudState] = useState<StateSnapshot>(() => stateMachineRef.current.snapshot())
+
+  const [telemetryOpen, setTelemetryOpen] = useState(false)
+  const [telemetryLog, setTelemetryLog] = useState<TelemetryLogEntry[]>([])
 
   const [recentBatches, setRecentBatches] = useState<RecentBatchSummary[]>(() =>
     loadRecentBatches(),
@@ -46,13 +63,42 @@ export function App() {
 
   const [toasts, setToasts] = useState<ToastItem[]>([])
 
+  const appendLog = useCallback(
+    (module: string, state: IsxState, code: string, message: string, autoAck = false) => {
+      const nowTime = stamp('time')
+      setTelemetryLog((prev) => {
+        const head = prev[0]
+        if (
+          head &&
+          head.module === module &&
+          head.code === code &&
+          head.message === message &&
+          head.time === nowTime
+        ) {
+          return prev
+        }
+        const entry: TelemetryLogEntry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          time: nowTime,
+          module,
+          state,
+          code,
+          message,
+          acknowledged: autoAck || state === 'NOMINAL',
+        }
+        return [entry, ...prev].slice(0, 60)
+      })
+    },
+    [],
+  )
+
   const notify = useCallback(
     (tone: ToastItem['tone'], title: string, description?: string) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
       setToasts((prev) => [...prev.slice(-2), { id, tone, title, description }])
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((item) => item.id !== id))
-      }, 4200)
+      }, 3600)
     },
     [],
   )
@@ -62,14 +108,23 @@ export function App() {
   }, [])
 
   const raiseHudState = useCallback(
-    (next: 'NOMINAL' | 'CAUTION' | 'INTERRUPT', code: string, message: string) => {
+    (module: string, next: IsxState, code: string, message: string) => {
       setHudState(stateMachineRef.current.raise(next, code, message))
+      appendLog(module, next, code, message, next === 'NOMINAL')
     },
-    [],
+    [appendLog],
   )
 
   const acknowledgeHudState = useCallback(() => {
     setHudState(stateMachineRef.current.acknowledge('NOMINAL'))
+    setTelemetryLog((prev) => prev.map((item) => ({ ...item, acknowledged: true })))
+    appendLog('SYS-ACK', 'NOMINAL', 'RESET_OK', '操作员已人工确认并复位锁定状态', true)
+  }, [appendLog])
+
+  const acknowledgeSingleLog = useCallback((id: string) => {
+    setTelemetryLog((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, acknowledged: true } : item)),
+    )
   }, [])
 
   const refreshHealthAndStats = useCallback(async () => {
@@ -79,15 +134,16 @@ export function App() {
       const ok = res.status === 'ok'
       setBackendOnline(ok)
       if (ok) {
-        raiseHudState('NOMINAL', 'LINK_OK', '后端心跳正常')
+        raiseHudState('SYS-LINK', 'NOMINAL', 'LINK_OK', '后端心跳响应正常 (GET /health)')
         const archiveStats = await getArchiveStats()
         setStats(archiveStats)
       } else {
-        raiseHudState('INTERRUPT', 'LINK_FAULT', '后端健康检查返回异常状态')
+        raiseHudState('SYS-LINK', 'INTERRUPT', 'LINK_FAULT', '后端健康检查返回异常状态')
       }
     } catch {
       setBackendOnline(false)
       raiseHudState(
+        'SYS-LINK',
         'INTERRUPT',
         'LINK_OFFLINE',
         `未检测到后端服务 (${getApiBaseUrl() || '/'})`,
@@ -101,10 +157,28 @@ export function App() {
     refreshHealthAndStats()
   }, [refreshHealthAndStats])
 
-  const handleSelectPreset = useCallback((nextPreset: IsxPreset) => {
-    setPreset(nextPreset)
-    setActivePreset(nextPreset)
+  const handleCompleteBoot = useCallback(() => {
+    setBootVisible(false)
+    try {
+      sessionStorage.setItem(SESSION_BOOT_KEY, '1')
+    } catch {
+      // ignore storage errors
+    }
   }, [])
+
+  const handleTriggerCalibrate = useCallback(() => {
+    setBootVisible(true)
+    refreshHealthAndStats()
+  }, [refreshHealthAndStats])
+
+  const handleSelectPreset = useCallback(
+    (nextPreset: IsxPreset) => {
+      setPreset(nextPreset)
+      setActivePreset(nextPreset)
+      appendLog('SYS-UI', 'NOMINAL', 'PRESET', `切换终端场景预设 -> ${nextPreset.toUpperCase()}`, true)
+    },
+    [appendLog],
+  )
 
   const handleImportSuccess = useCallback(
     (batch: ImportResult) => {
@@ -113,17 +187,27 @@ export function App() {
 
       const failedCount = batch.items.filter((i) => i.status === 'failed').length
       const pendingCount = batch.items.filter((i) => i.status === 'pending_model').length
+      const shortId = batch.id.slice(0, 8).toUpperCase()
       if (failedCount > 0) {
         raiseHudState(
+          'CHY-01',
           'INTERRUPT',
           'BATCH_FAULT',
-          `批次 #${batch.id.slice(0, 8).toUpperCase()} 含 ${failedCount} 条异常记录，请核验后复位`,
+          `批次 #${shortId} 含 ${failedCount} 条异常记录，请核验后复位`,
         )
       } else if (pendingCount > 0) {
         raiseHudState(
+          'CHY-01',
           'CAUTION',
           'PENDING_MODEL',
-          `批次 #${batch.id.slice(0, 8).toUpperCase()} 有 ${pendingCount} 条影像已归档待模型推理`,
+          `批次 #${shortId} 有 ${pendingCount} 条影像已归档待模型推理`,
+        )
+      } else {
+        raiseHudState(
+          'CHY-01',
+          'NOMINAL',
+          'INGEST_OK',
+          `批次 #${shortId} 全部 ${batch.items.length} 条矿样识别完成`,
         )
       }
       refreshHealthAndStats()
@@ -133,7 +217,7 @@ export function App() {
 
   const handleImportError = useCallback(
     (code: string, message: string) => {
-      raiseHudState('INTERRUPT', code, message)
+      raiseHudState('CHY-01', 'INTERRUPT', code, message)
     },
     [raiseHudState],
   )
@@ -173,9 +257,16 @@ export function App() {
   })()
 
   const peakLower = hudState.peak.toLowerCase() as 'nominal' | 'caution' | 'interrupt'
+  const unackedCount = telemetryLog.filter((item) => !item.acknowledged).length
 
   return (
     <div className="flex min-h-screen flex-col bg-isx-page text-isx-text">
+      <BootSequence
+        visible={bootVisible}
+        backendOnline={backendOnline}
+        onComplete={handleCompleteBoot}
+      />
+
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -187,6 +278,9 @@ export function App() {
         }}
         totalRecords={stats?.total ?? null}
         recentBatchCount={recentBatches.length}
+        unackedAlarmCount={unackedCount}
+        onOpenTelemetryLog={() => setTelemetryOpen(true)}
+        onTriggerCalibrate={handleTriggerCalibrate}
         onApiBaseChanged={handleApiBaseChanged}
       />
 
@@ -211,6 +305,13 @@ export function App() {
               <span className="isx-readout-meta ml-auto hidden sm:inline">
                 LATCHED {hudState.lastEvent.at}
               </span>
+              <button
+                type="button"
+                onClick={() => setTelemetryOpen(true)}
+                className="isx-btn isx-btn--sm"
+              >
+                日志 LOG
+              </button>
               {backendOnline === false && (
                 <button
                   type="button"
@@ -233,8 +334,8 @@ export function App() {
         </div>
       )}
 
-      {/* Main Workspace */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
+      {/* Main Workspace with Ultra-Subtle Technical Registration Grid */}
+      <main className="isx-tech-grid mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
         {activeTab === 'import' && (
           <ImportWorkbench
             onImportSuccess={handleImportSuccess}
@@ -307,7 +408,7 @@ export function App() {
             >
               OPENAPI
             </a>
-            <span className="isx-micro">CHY-01 // v0.1.0</span>
+            <span className="isx-micro">RHINE-ENDFIELD // CHY-01</span>
           </div>
         </div>
       </footer>
@@ -321,6 +422,15 @@ export function App() {
         onInspectBatch={handleInspectBatch}
         onFilterByPlate={handleFilterByPlate}
         onCopySuccess={(label) => notify('success', `已复制${label}`)}
+      />
+
+      {/* Severity-Sorted Alarm & Telemetry Log Drawer */}
+      <TelemetryDrawer
+        open={telemetryOpen}
+        entries={telemetryLog}
+        onAcknowledgeOne={acknowledgeSingleLog}
+        onAcknowledgeAll={acknowledgeHudState}
+        onClose={() => setTelemetryOpen(false)}
       />
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />

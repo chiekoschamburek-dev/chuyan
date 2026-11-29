@@ -23,6 +23,8 @@ import {
   toDatetimeLocalValue,
 } from '../lib/format'
 import { ErrorCodeTag, MineralPredictionChip, PlateBadge, StatusBadge } from './StatusBadge'
+import { RollingNum } from './RollingNum'
+import { LinearLoader } from './LinearLoader'
 
 interface RecordsArchiveProps {
   stats: ArchiveStats | null
@@ -228,9 +230,10 @@ export function RecordsArchive({
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="isx-enter space-y-6">
       {/* CHY-02 · SEC.A: Archive Telemetry Readouts */}
       <section>
+        <div className="isx-datum-line mb-4" />
         <div className="isx-zone-head">
           <span className="isx-zone-id">CHY-02 · SEC.A</span>
           <h1 className="isx-zone-title">
@@ -263,9 +266,11 @@ export function RecordsArchive({
                 </div>
                 <p className="mt-1 text-xs font-bold text-isx-text2">{kpi.zh}</p>
                 <div className="isx-readout-value mt-2">
-                  <span className="isx-num">
-                    {kpi.count !== null ? String(kpi.count).padStart(2, '0') : '--'}
-                  </span>
+                  {kpi.count !== null ? (
+                    <RollingNum value={kpi.count} padStart={2} />
+                  ) : (
+                    <span className="isx-num">--</span>
+                  )}
                   <span className="isx-unit">SAMPLES</span>
                 </div>
                 <div
@@ -351,7 +356,7 @@ export function RecordsArchive({
               title="刷新档案数据"
               aria-label="刷新档案数据"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className="h-3.5 w-3.5" />
             </button>
             {hasActiveFilters && (
               <button
@@ -470,6 +475,8 @@ export function RecordsArchive({
               : '00 MATCHES'}
           </span>
         </div>
+
+        <LinearLoader active={loading} label="QUERYING ARCHIVE // 检索中" />
 
         {/* Empty State */}
         {!loading && !error && page && page.items.length === 0 && (
@@ -613,20 +620,29 @@ export function RecordsArchive({
           </div>
         )}
 
-        {/* Precision Table View */}
+        {/* Precision Two-Tier Grouped Table View (50-data.md §2) */}
         {page && page.items.length > 0 && viewMode === 'table' && (
           <div className={`isx-card isx-card--flush ${loading ? 'opacity-60' : 'opacity-100'}`}>
             <div className="overflow-x-auto">
               <table className="isx-table min-w-[920px]">
                 <thead>
+                  <tr className="isx-group-row">
+                    <th colSpan={3}>01 // SPECIMEN IDENTITY</th>
+                    <th colSpan={3} className="isx-group-sep">
+                      02 // ASSAY TELEMETRY
+                    </th>
+                    <th colSpan={2} className="isx-group-sep">
+                      03 // AUDIT TRAIL
+                    </th>
+                  </tr>
                   <tr>
                     <th>矿样影像 SPECIMEN</th>
                     <th>车牌号 PLATE</th>
                     <th>申报人 DECLARANT</th>
-                    <th className="num">采集时间 CAPTURED_AT</th>
+                    <th className="num isx-group-sep">采集时间 CAPTURED_AT</th>
                     <th>状态 STATE</th>
                     <th>识别结论 ASSAY / ERROR</th>
-                    <th>所属批次 BATCH</th>
+                    <th className="isx-group-sep">所属批次 BATCH</th>
                     <th className="num">操作</th>
                   </tr>
                 </thead>
@@ -675,7 +691,7 @@ export function RecordsArchive({
                           />
                         </td>
                         <td className="text-isx-text2">{record.declarant ?? '—'}</td>
-                        <td className="num text-xs text-isx-text2">
+                        <td className="num isx-group-sep text-xs text-isx-text2">
                           {formatLocalDateTime(record.captured_at)}
                         </td>
                         <td>
@@ -690,7 +706,7 @@ export function RecordsArchive({
                             <span className="isx-micro text-isx-caution">PENDING_MODEL</span>
                           )}
                         </td>
-                        <td>
+                        <td className="isx-group-sep">
                           <button
                             type="button"
                             onClick={(e) => {

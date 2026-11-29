@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { RefreshCw, Settings2, X } from 'lucide-react'
+import { Activity, RefreshCw, Settings2, Terminal, X } from 'lucide-react'
 import { BrandMark } from './BrandMark'
 import { getApiBaseUrl, getDefaultApiBaseUrl, setApiBaseUrl } from '../lib/api'
 import { getLocalTimezoneOffset } from '../lib/format'
@@ -15,6 +15,9 @@ interface HeaderProps {
   onRefreshHealth: () => void
   totalRecords: number | null
   recentBatchCount: number
+  unackedAlarmCount: number
+  onOpenTelemetryLog: () => void
+  onTriggerCalibrate: () => void
   onApiBaseChanged: () => void
 }
 
@@ -26,6 +29,9 @@ export function Header({
   onRefreshHealth,
   totalRecords,
   recentBatchCount,
+  unackedAlarmCount,
+  onOpenTelemetryLog,
+  onTriggerCalibrate,
   onApiBaseChanged,
 }: HeaderProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -57,7 +63,7 @@ export function Header({
     id: ActiveTab
     zh: string
     en: string
-    badge?: string | number | null
+    badge?: string | null
   }> = [
     { id: 'import', zh: '批量导入', en: 'INGEST' },
     {
@@ -100,7 +106,7 @@ export function Header({
                 <span className="text-sm font-bold tracking-normal text-isx-text">
                   雏雁矿种识别
                 </span>
-                <span className="isx-micro hidden sm:inline">CHY-01 // ORE ASSAY</span>
+                <span className="isx-micro hidden sm:inline">CHY-01 // RHINE-ENDFIELD</span>
               </div>
               <div className="hidden items-center gap-2 pt-0.5 sm:flex">
                 <span className="isx-dot" data-state={linkState} aria-hidden="true" />
@@ -143,12 +149,40 @@ export function Header({
           })}
         </nav>
 
-        {/* Right: Clock + Health Ping + Endpoint Settings */}
-        <div className="relative order-2 flex items-center gap-2 md:order-3" ref={popoverRef}>
-          <span className="isx-num hidden border border-isx-line-weak bg-isx-panel px-2.5 py-1.5 text-[11px] text-isx-text2 lg:inline-block">
+        {/* Right: Clock + Alarm Feed + Calibrate + Health + Endpoint */}
+        <div className="relative order-2 flex items-center gap-1.5 md:order-3" ref={popoverRef}>
+          <span className="isx-num hidden border border-isx-line-weak bg-isx-panel px-2.5 py-1.5 text-[11px] text-isx-text2 xl:inline-block">
             {clockText} UTC{tzOffset.replace(':00', '')}
           </span>
 
+          {/* Alarm & Telemetry Log Trigger (50-data.md §5: signal-filled square unread count) */}
+          <button
+            type="button"
+            onClick={onOpenTelemetryLog}
+            className="isx-btn isx-btn--sm"
+            title="打开系统遥测与告警流"
+          >
+            <Terminal className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">LOG</span>
+            {unackedAlarmCount > 0 && (
+              <span className="isx-num bg-isx-signal px-1.5 py-0.5 text-[10px] font-bold text-isx-on-signal">
+                {String(unackedAlarmCount).padStart(2, '0')}
+              </span>
+            )}
+          </button>
+
+          {/* Rhine-Lab Calibration Trigger */}
+          <button
+            type="button"
+            onClick={onTriggerCalibrate}
+            className="isx-btn isx-btn--sm hidden sm:inline-flex"
+            title="执行终端基准自检校准"
+          >
+            <Activity className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">CAL</span>
+          </button>
+
+          {/* Backend Health Ping (no spinning icon) */}
           <button
             type="button"
             onClick={onRefreshHealth}
@@ -163,7 +197,7 @@ export function Header({
                   ? '连接中断'
                   : '检测中'}
             </span>
-            <RefreshCw className={`h-3 w-3 ${checkingHealth ? 'animate-spin' : ''}`} />
+            <RefreshCw className="h-3 w-3" />
           </button>
 
           <button
@@ -255,6 +289,13 @@ export function Header({
           )}
         </div>
       </div>
+
+      {/* Linear Sweep Bar when probing backend health (replaces spinner) */}
+      {checkingHealth && (
+        <div className="isx-linear-track">
+          <div className="isx-linear-bar" />
+        </div>
+      )}
     </header>
   )
 }

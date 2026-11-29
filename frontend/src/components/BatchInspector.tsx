@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FileSearch, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { FileSearch, Search, Trash2 } from 'lucide-react'
 import type { ImportResult, OreRecord } from '../types/api'
 import { ApiError, getImportBatch } from '../lib/api'
 import { formatLocalDateTime, isValidUuid, shortUuid } from '../lib/format'
 import type { RecentBatchSummary } from '../lib/recentBatches'
 import { BatchResultCard } from './BatchResultCard'
+import { LinearLoader } from './LinearLoader'
 
 interface BatchInspectorProps {
   initialBatchId: string | null
@@ -85,42 +86,51 @@ export function BatchInspector({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="isx-enter space-y-6">
       {/* CHY-03 · SEC.A: Batch Lookup Terminal */}
-      <section className="isx-panel">
-        <div className="isx-zone-head">
-          <span className="isx-zone-id">CHY-03 · SEC.A</span>
-          <h1 className="isx-zone-title">
-            批次溯源核验 <span>BATCH AUDIT LOOKUP</span>
-          </h1>
-          <span className="isx-zone-count">
-            {String(recentBatches.length).padStart(2, '0')} CACHED BATCHES
+      <section className="isx-panel isx-panel--flush">
+        <div className="isx-hazard-bar flex items-center justify-between border-b border-isx-line px-4 py-1.5 sm:px-6">
+          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-isx-text uppercase">
+            ENDFIELD-CHY // BATCH TRACEABILITY VAULT
+          </span>
+          <span className="isx-readout-meta">
+            {String(recentBatches.length).padStart(2, '0')} LOCAL CACHED
           </span>
         </div>
+        <div className="isx-datum-line" />
 
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <p className="max-w-lg text-[13px] leading-[1.45] text-isx-text2">
-            输入完整批次 UUID 调取同批全部矿样的识别结论与异常代码，或从下方近期批次记录快速切换。
-          </p>
+        <div className="p-4 sm:p-6">
+          <div className="isx-zone-head">
+            <span className="isx-zone-id">CHY-03 · SEC.A</span>
+            <h1 className="isx-zone-title">
+              批次溯源核验 <span>BATCH AUDIT LOOKUP</span>
+            </h1>
+            <span className="isx-zone-count">UUID EXACT QUERY</span>
+          </div>
 
-          <form onSubmit={handleSubmit} className="flex w-full max-w-xl items-center gap-2">
-            <input
-              type="text"
-              value={queryId}
-              onChange={(e) => setQueryId(e.target.value)}
-              placeholder="粘贴或输入完整批次 UUID..."
-              className="isx-input isx-input--mono flex-1"
-            />
-            <button type="submit" disabled={loading} className="isx-btn isx-btn--primary shrink-0">
-              {loading ? (
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-              ) : (
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <p className="max-w-lg text-[13px] leading-[1.45] text-isx-text2">
+              输入完整批次 UUID 调取同批全部矿样的识别结论与异常代码，或从下方近期批次记录快速切换。
+            </p>
+
+            <form onSubmit={handleSubmit} className="flex w-full max-w-xl items-center gap-2">
+              <input
+                type="text"
+                value={queryId}
+                onChange={(e) => setQueryId(e.target.value)}
+                placeholder="粘贴或输入完整批次 UUID..."
+                className="isx-input isx-input--mono flex-1"
+              />
+              <button type="submit" disabled={loading} className="isx-btn isx-btn--primary shrink-0">
                 <Search className="h-3.5 w-3.5" />
-              )}
-              <span>调档 AUDIT</span>
-            </button>
-          </form>
-        </div>
+                <span>{loading ? '调档中...' : '调档 AUDIT'}</span>
+              </button>
+            </form>
+          </div>
+
+          <div className="mt-3">
+            <LinearLoader active={loading} label="FETCHING BATCH DOSSIER" />
+          </div>
 
         {/* Recent Batches Strip */}
         {recentBatches.length > 0 && (
@@ -209,6 +219,7 @@ export function BatchInspector({
             </div>
           </div>
         )}
+        </div>
       </section>
 
       {/* Interrupt Alert */}

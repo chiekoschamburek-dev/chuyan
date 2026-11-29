@@ -7,6 +7,7 @@ import {
   FileImage,
   Grid2x2,
   RotateCcw,
+  ScanLine,
   X,
   ZoomIn,
   ZoomOut,
@@ -44,20 +45,41 @@ export function SpecimenModal({
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const [showReticle, setShowReticle] = useState(false)
+  const [scanNonce, setScanNonce] = useState(0)
+  const [scanning, setScanning] = useState(false)
+  const [cursorCoords, setCursorCoords] = useState<{ x: number; y: number } | null>(null)
   const [imageError, setImageError] = useState(false)
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null)
   const dragOrigin = useRef({ x: 0, y: 0, panX: 0, panY: 0 })
+  const imgRef = useRef<HTMLImageElement>(null)
 
   const currentIndex = record ? records.findIndex((item) => item.id === record.id) : -1
   const hasPrev = currentIndex > 0 && Boolean(onSelectRecord)
   const hasNext = currentIndex >= 0 && currentIndex < records.length - 1 && Boolean(onSelectRecord)
+
+  const triggerScanPass = () => {
+    setScanNonce((n) => n + 1)
+    setScanning(true)
+  }
 
   useEffect(() => {
     setZoom(1)
     setPan({ x: 0, y: 0 })
     setImageError(false)
     setNaturalSize(null)
-  }, [record?.id])
+    setCursorCoords(null)
+    if (record?.image_url) {
+      triggerScanPass()
+    } else {
+      setScanning(false)
+    }
+  }, [record?.id, record?.image_url])
+
+  useEffect(() => {
+    if (!scanning) return
+    const timer = window.setTimeout(() => setScanning(false), 500)
+    return () => window.clearTimeout(timer)
+  }, [scanning, scanNonce])
 
   useEffect(() => {
     if (!record) return
@@ -101,6 +123,30 @@ export function SpecimenModal({
     }
   }
 
+  const updateCursorTelemetry = (clientX: number, clientY: number) => {
+    const imgEl = imgRef.current
+    if (!imgEl || !naturalSize) {
+      setCursorCoords(null)
+      return
+    }
+    const rect = imgEl.getBoundingClientRect()
+    if (
+      clientX < rect.left ||
+      clientX > rect.right ||
+      clientY < rect.top ||
+      clientY > rect.bottom
+    ) {
+      setCursorCoords(null)
+      return
+    }
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+    setCursorCoords({
+      x: Math.round(nx * naturalSize.w),
+      y: Math.round(ny * naturalSize.h),
+    })
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#07090A]/85 p-3 sm:p-6"
@@ -113,7 +159,7 @@ export function SpecimenModal({
         className="isx-enter isx-panel isx-panel--flush relative flex max-h-[92vh] w-full max-w-6xl flex-col lg:flex-row"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Left: Optical Assay Stage (Fixed dark optical deck #07090A for true mineral fidelity) */}
+        {/* Left: Optical Assay Stage (Fixed dark optical deck #07090A for mineral fidelity) */}
         <div className="relative m-[1px] flex min-h-[320px] flex-1 flex-col bg-[#07090A] text-[#F2F4F3] select-none lg:min-h-[560px]">
           <div className="z-10 flex items-center justify-between gap-2 border-b border-[#262C31] bg-[#0A0C0E] px-3 py-2">
             <div className="flex min-w-0 items-center gap-2">
@@ -155,6 +201,15 @@ export function SpecimenModal({
                 </button>
                 <button
                   type="button"
+                  onClick={triggerScanPass}
+                  className="inline-flex h-7 items-center gap-1 border border-[#262C31] bg-[#111417] px-2 font-mono text-[10px] tracking-[0.12em] text-[#F2F4F3] uppercase hover:bg-[#1C2126]"
+                  title="触发单次光学基准线扫描"
+                >
+                  <ScanLine className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">SCAN</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setShowReticle((v) => !v)}
                   aria-pressed={showReticle}
                   className={`inline-flex h-7 items-center gap-1 border px-2 font-mono text-[10px] tracking-[0.12em] uppercase ${
@@ -189,8 +244,8 @@ export function SpecimenModal({
           </div>
 
           <div
-            className={`relative flex flex-1 items-center justify-center overflow-hidden p-4 ${
-              zoom > 1 ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'
+            className={`relative flex flex-1 items-center justify-center overflow-hidden p-5 ${
+              zoom > 1 ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-crosshair'
             }`}
             onMouseDown={(e) => {
               if (zoom <= 1) return
@@ -198,6 +253,7 @@ export function SpecimenModal({
               dragOrigin.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y }
             }}
             onMouseMove={(e) => {
+              updateCursorTelemetry(e.clientX, e.clientY)
               if (!dragging) return
               setPan({
                 x: dragOrigin.current.panX + (e.clientX - dragOrigin.current.x),
@@ -205,12 +261,25 @@ export function SpecimenModal({
               })
             }}
             onMouseUp={() => setDragging(false)}
-            onMouseLeave={() => setDragging(false)}
+            onMouseLeave={() => {
+              setDragging(false)
+              setCursorCoords(null)
+            }}
             onDoubleClick={() => (zoom > 1 ? resetView() : setZoom(2))}
           >
+            {/* Functional Optical Stage Calibration Brackets */}
+            <span className="pointer-events-none absolute top-3 left-3 h-3 w-3 border-t border-l border-[#66737B]" />
+            <span className="pointer-events-none absolute top-3 right-3 h-3 w-3 border-t border-r border-[#66737B]" />
+            <span className="pointer-events-none absolute bottom-3 left-3 h-3 w-3 border-b border-l border-[#66737B]" />
+            <span className="pointer-events-none absolute right-3 bottom-3 h-3 w-3 border-r border-b border-[#66737B]" />
+
+            {/* One-Shot Rhine-Lab Optical Scan Beam */}
+            {scanning && <div key={scanNonce} className="isx-scan-beam" />}
+
             {imgSrc && !imageError ? (
               <>
                 <img
+                  ref={imgRef}
                   src={imgSrc}
                   alt={record.filename}
                   draggable={false}
@@ -261,7 +330,11 @@ export function SpecimenModal({
           </div>
 
           <div className="flex items-center justify-between border-t border-[#262C31] bg-[#0A0C0E] px-4 py-2 font-mono text-[10px] tracking-[0.12em] text-[#8B979F] uppercase">
-            <span>DBL-CLICK 2X · DRAG TO PAN · ESC CLOSE</span>
+            <span className="isx-num">
+              {cursorCoords
+                ? `CURSOR X:${String(cursorCoords.x).padStart(4, '0')} PX · Y:${String(cursorCoords.y).padStart(4, '0')} PX`
+                : 'DBL-CLICK 2X · DRAG PAN · HOVER READ PX'}
+            </span>
             {records.length > 1 && currentIndex >= 0 && (
               <span className="isx-num text-[#F2F4F3]">
                 {String(currentIndex + 1).padStart(2, '0')} / {String(records.length).padStart(2, '0')}
@@ -272,11 +345,15 @@ export function SpecimenModal({
 
         {/* Right: Structured Assay Telemetry Dossier */}
         <div className="flex w-full shrink-0 flex-col border-t border-isx-line bg-isx-panel lg:w-[390px] lg:border-t-0 lg:border-l">
+          <div className="isx-hazard-bar flex items-center justify-between border-b border-isx-line-weak px-4 py-1.5">
+            <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-isx-text2 uppercase">
+              CHY-04 // OPTICAL ASSAY DOSSIER
+            </span>
+            <span className="isx-num text-[10px] text-isx-text3">#{shortUuid(record.id)}</span>
+          </div>
+
           <div className="flex items-center justify-between border-b border-isx-line px-4 py-3">
-            <div className="flex items-center gap-2">
-              <StatusBadge status={record.status} compact />
-              <span className="isx-num text-xs text-isx-text2">#{shortUuid(record.id)}</span>
-            </div>
+            <StatusBadge status={record.status} compact />
             <button
               type="button"
               onClick={onClose}

@@ -378,7 +378,7 @@ export function GuidedUploadPanel({
         </div>
       </section>
 
-      {/* Drop Intake Zone */}
+      {/* Endfield Ore Intake Bay Dropzone */}
       <div
         onDragOver={(e) => {
           e.preventDefault()
@@ -399,7 +399,9 @@ export function GuidedUploadPanel({
             fileInputRef.current?.click()
           }
         }}
-        className={`isx-card cursor-pointer ${isDragging ? 'isx-card--active' : 'isx-card--interactive'}`}
+        className={`isx-card isx-card--flush cursor-pointer ${
+          isDragging ? 'isx-card--active' : 'isx-card--interactive'
+        }`}
       >
         <input
           ref={fileInputRef}
@@ -413,16 +415,50 @@ export function GuidedUploadPanel({
           }}
         />
 
+        {/* Bay Apron Header */}
+        <div className="isx-hazard-bar flex items-center justify-between border-b border-isx-line-weak px-4 py-1.5">
+          <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-isx-text2 uppercase">
+            INTAKE BAY // CHY-01-B
+          </span>
+          <span
+            className={`font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
+              isDragging
+                ? 'bg-isx-signal px-1.5 py-0.5 text-isx-on-signal'
+                : 'text-isx-text2'
+            }`}
+          >
+            {isDragging
+              ? 'DROP TO LOCK PAYLOAD'
+              : items.length > 0
+                ? `${String(items.length).padStart(2, '0')} / 20 STAGED`
+                : 'STANDBY // READY'}
+          </span>
+        </div>
+
         <div
-          className={`flex flex-col items-center justify-center border border-dashed border-isx-line text-center ${
-            items.length > 0 ? 'px-4 py-6' : 'px-6 py-12'
-          }`}
+          className={`isx-tech-grid relative m-3 flex flex-col items-center justify-center border border-dashed text-center ${
+            isDragging ? 'border-isx-signal bg-isx-raised' : 'border-isx-line'
+          } ${items.length > 0 ? 'px-4 py-6' : 'px-6 py-12'}`}
         >
+          {/* Corner Registration Crosshairs (+) */}
+          <span className="pointer-events-none absolute top-1 left-2 font-mono text-[10px] text-isx-text3">
+            +
+          </span>
+          <span className="pointer-events-none absolute top-1 right-2 font-mono text-[10px] text-isx-text3">
+            +
+          </span>
+          <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[10px] text-isx-text3">
+            +
+          </span>
+          <span className="pointer-events-none absolute right-2 bottom-1 font-mono text-[10px] text-isx-text3">
+            +
+          </span>
+
           <div className="flex h-10 w-10 items-center justify-center border border-isx-line bg-isx-page text-isx-text">
             <ImagePlus className="h-5 w-5" />
           </div>
           <p className="mt-3 text-[13px] font-bold text-isx-text">
-            拖拽矿石样本影像至此投料区，或点击选择本地文件
+            拖拽矿石样本影像至此投料舱，或点击选择本地文件
           </p>
           <p className="isx-readout-meta mt-1.5">
             FORMAT: JPEG / PNG / WEBP / BMP · SINGLE ≤ 10.0 MIB &amp; 16.0 MP · MAX 20 ITEMS / BATCH
