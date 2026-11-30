@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 from PIL import Image
 
-from backend.inference import Prediction
+from backend.inference import Prediction, read_class_map
 from backend.main import create_app
 
 MANIFEST = (
@@ -37,9 +37,11 @@ def upload(client: TestClient, manifest: str = MANIFEST, *other_files):
 
 class ImportApiTest(TestCase):
     def setUp(self):
+        self.enterContext(patch.dict("os.environ", {"CHUYAN_MODEL_PATH": ""}))
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.data_dir = Path(temporary.name)
+        self.enterContext(patch("backend.inference.DEFAULT_MODEL_DIR", self.data_dir / "models"))
 
     def test_mixed_import_is_persisted_without_a_model(self):
         manifest = MANIFEST + (
@@ -201,3 +203,49 @@ class ImportApiTest(TestCase):
         for declared_length in (None, "100"):
             with self.subTest(declared_length=declared_length):
                 run(send_upload(declared_length))
+
+    def test_configured_model_is_loaded_once_on_startup(self):
+        prediction = Prediction(mineral="quartz", score=0.95, model_version="test")
+        with patch("backend.main.load_configured_predictor", return_value=lambda _: prediction) as load:
+            with TestClient(create_app(self.data_dir)) as client:
+                first = upload(client)
+                second = upload(client)
+                self.assertEqual(first.status_code, 201, first.text)
+                self.assertEqual(second.status_code, 201, second.text)
+                self.assertEqual(first.json()["items"][0]["prediction"], prediction.model_dump())
+                self.assertEqual(client.get("/records", params={"status": "recognized"}).json()["total"], 2)
+            load.assert_called_once()
+
+    def test_bad_model_path_fails_at_startup(self):
+        missing_model = self.data_dir / "missing.h5"
+        with patch.dict("os.environ", {"CHUYAN_MODEL_PATH": str(missing_model)}):
+            with self.assertRaisesRegex(FileNotFoundError, "model not found"):
+                with TestClient(create_app(self.data_dir)):
+                    self.fail("Startup accepted a missing model")
+
+
+class ClassMapTest(TestCase):
+    def test_class_labels_follow_model_indices(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "class_dict.csv"
+            path.write_text(
+                "class_index,class,height,width,scale by,Offset\n"
+                "1,quartz,224,224,1,0\n"
+                "0,biotite,224,224,1,0\n",
+                encoding="utf-8-sig",
+            )
+            class_map = read_class_map(path)
+            self.assertEqual(class_map.labels, ("biotite", "quartz"))
+            self.assertEqual(class_map.size, (224, 224))
+
+    def test_class_map_rejects_non_contiguous_indices(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "class_dict.csv"
+            path.write_text(
+                "class_index,class,height,width,scale by,Offset\n"
+                "0,biotite,224,224,1,0\n"
+                "2,quartz,224,224,1,0\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "indices 0 through N-1"):
+                read_class_map(path)

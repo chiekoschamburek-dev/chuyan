@@ -10,19 +10,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
 from .imports import MAX_IMPORT_BYTES, InvalidImport, import_images
-from .inference import Predictor, predict
+from .inference import Predictor, load_configured_predictor
 from .schemas import ImportResult, RecordPage, RecordStatus
 from .storage import Store, utc_iso
 
 MAX_SQLITE_INTEGER = 2**63 - 1
 
 
-def create_app(data_dir: Path | None = None, predictor: Predictor = predict) -> FastAPI:
+def create_app(data_dir: Path | None = None, predictor: Predictor | None = None) -> FastAPI:
     default_dir = Path(__file__).resolve().parent / "data"
     store = Store((data_dir or Path(os.getenv("CHUYAN_DATA_DIR", str(default_dir)))) / "records.sqlite3")
 
     @asynccontextmanager
-    async def lifespan(_app: FastAPI):
+    async def lifespan(app: FastAPI):
+        app.state.predictor = predictor if predictor is not None else load_configured_predictor()
         store.initialize()
         yield
 
@@ -62,7 +63,7 @@ def create_app(data_dir: Path | None = None, predictor: Predictor = predict) -> 
         files: Annotated[list[UploadFile] | None, File(description="Image files")] = None,
     ) -> ImportResult:
         try:
-            items = import_images(manifest, files or [], predictor)
+            items = import_images(manifest, files or [], app.state.predictor)
         except InvalidImport as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

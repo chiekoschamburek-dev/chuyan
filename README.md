@@ -2,35 +2,30 @@
 
 `backend/` 提供图片导入、识别接口和历史查询，`frontend/` 提供矿样批量导入、识别档案库与批次核验前端界面。
 
-## 启动后端
+## 从零启动识别应用
 
-需要 Python 3.11 或以上版本。在仓库根目录运行以下 PowerShell 命令。
+在 Windows / Python 3.13 环境完成了以下复现验证。前端需要 Node.js 20 或以上版本。
+
+在第一个 PowerShell 终端克隆项目、安装依赖、从 Hugging Face 下载模型并启动后端。
 
 ```powershell
+git clone https://github.com/chiekoschamburek-dev/chuyan.git
+cd chuyan
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-model.txt
+.\.venv\Scripts\python.exe -m backend.download_model
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app
 ```
 
-启动后打开 [交互式 API 文档](http://127.0.0.1:8000/docs) 或读取 [OpenAPI](http://127.0.0.1:8000/openapi.json)。默认数据库是 `backend/data/records.sqlite3`。可用 `CHUYAN_DATA_DIR` 指定数据目录。前端若通过其他源访问，可设置 `CHUYAN_CORS_ORIGINS`，例如 `http://localhost:5173`。多个源用逗号分隔。
+在第二个终端从仓库根目录启动前端。
 
-## 启动前端
-
-需要 Node.js 20 或以上版本。开发模式下 Vite 已内置 `/api` 代理转发至 `http://127.0.0.1:8000`（无需额外配置跨域；也支持在页面右上角设置中切换直连地址或通过 `VITE_API_BASE_URL` 指定）。
-
-```bash
+```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-打开 [http://127.0.0.1:5173](http://127.0.0.1:5173) 即可使用。运行前端单测与生产构建：
-
-```bash
-cd frontend
-npm test
-npm run build
-```
+打开 [本机前端](http://127.0.0.1:5173) 即可导入样图。Vite 开发服务器将 `/api` 转发到 `http://127.0.0.1:8000`。后端提供 [交互式 API 文档](http://127.0.0.1:8000/docs) 和 [OpenAPI](http://127.0.0.1:8000/openapi.json)。默认数据库为 `backend/data/records.sqlite3`。可用 `CHUYAN_DATA_DIR` 指定数据目录。通过其他源直连时，可用 `CHUYAN_CORS_ORIGINS` 指定前端源，多个源用逗号分隔。
 
 ## 导入与查询
 
@@ -53,11 +48,23 @@ ore-01.png,示例申报人,京A12345,2026-11-29T10:00:00+08:00
 
 `POST /imports` 同步返回。模型未接入时，有效图片为 `pending_model`，`prediction` 为 `null`。识别成功为 `recognized`，结果包含 `mineral`、`score` 和 `model_version`。坏图、缺少图片或缺少元数据等条目为 `failed`，具体原因见 `error_code`，同批其他条目继续处理。CSV 格式不合法、某行字段多于表头、文件名重复，或本批既没有 CSV 数据行也没有图片时，整批返回 HTTP 422，不写入记录。
 
-## 模型适配和测试
+## 模型版本与离线使用
 
-在 `backend/inference.py` 实现 `predict(image)`。输入为 JPEG 字节，输出为 `Prediction`。现有实现返回 `None`，方便在没有模型的情况下开发业务流程。
+下载脚本从公开模型仓库的固定提交下载权重和类别表，逐个校验 SHA-256，保存到 `backend/models/`。后端启动时校验文件并加载一次模型，后续可离线推理。重复运行下载命令会复用校验通过的文件。[Hugging Face 模型](https://huggingface.co/pxyyyppp/chuyan-densenet201-minet-v2/tree/9543b7f57a24756211d40355c63f05eca4b8ad3b)
+
+模型对 `224 × 224` RGB 图像内部归一化。后端负责双线性缩放，识别结果记录类别、分数和模型版本。此前已入库的 `pending_model` 记录保持录入时的状态。
+
+使用自备权重时，可通过 `CHUYAN_MODEL_PATH` 指定模型文件，类别表默认取模型同目录的 `class_dict.csv`，也可用 `CHUYAN_MODEL_CLASS_DICT` 显式指定。开发待模型流程时，可只安装 `backend/requirements.txt`，跳过下载步骤并使用全新的检出目录。
+
+## 测试
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install httpx
+.\.venv\Scripts\python.exe -m pip install httpx==0.28.1
 .\.venv\Scripts\python.exe -m unittest discover -s backend/tests -v
+```
+
+```powershell
+cd frontend
+npm test
+npm run build
 ```
