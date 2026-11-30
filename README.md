@@ -68,3 +68,5 @@ cd frontend
 npm test
 npm run build
 ```
+
+test_data下有一些数据可以直接在前端界面放入，进行功能性测试
