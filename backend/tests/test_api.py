@@ -3,7 +3,7 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
@@ -76,6 +76,52 @@ class ImportApiTest(TestCase):
                 self.assertEqual(image.format, "JPEG")
                 self.assertEqual(image.mode, "RGB")
 
+    def test_large_png_and_jpeg_are_normalized_before_inference(self):
+        with Image.new("L", (4096, 4096), 128) as png, BytesIO() as buffer:
+            png.save(buffer, format="PNG", compress_level=0)
+            png_bytes = buffer.getvalue()
+        with Image.new("RGB", (6000, 3000), "gray") as jpeg, BytesIO() as buffer:
+            exif = jpeg.getexif()
+            exif[274] = 6
+            jpeg.save(buffer, format="JPEG", exif=exif)
+            jpeg_bytes = buffer.getvalue()
+        self.assertGreater(len(png_bytes), 10 * 1024 * 1024)
+
+        sizes = []
+
+        def predictor(image_bytes: bytes) -> Prediction:
+            with Image.open(BytesIO(image_bytes)) as image:
+                self.assertEqual(image.format, "JPEG")
+                self.assertEqual(image.mode, "RGB")
+                sizes.append(image.size)
+            return Prediction(mineral="quartz", score=0.8, model_version="test")
+
+        manifest = MANIFEST.splitlines()[0] + "\n" + (
+            "large.png,Test,TEST-01,2026-11-30T02:00:00Z\n"
+            "large.jpg,Test,TEST-02,2026-11-30T02:00:00Z\n"
+        )
+        with TestClient(create_app(self.data_dir, predictor)) as client:
+            result = client.post("/imports", files=[
+                ("manifest", ("manifest.csv", manifest, "text/csv")),
+                ("files", ("large.png", png_bytes, "image/png")),
+                ("files", ("large.jpg", jpeg_bytes, "image/jpeg")),
+            ])
+            self.assertEqual(result.status_code, 201, result.text)
+            self.assertEqual([record["status"] for record in result.json()["items"]],
+                             ["recognized", "recognized"])
+        self.assertEqual(sizes, [(2048, 2048), (1024, 2048)])
+
+    def test_images_over_the_hard_limits_do_not_reach_inference(self):
+        predictor = Mock()
+        with TestClient(create_app(self.data_dir, predictor)) as client:
+            for limit in ("MAX_IMAGE_BYTES", "MAX_PIXELS"):
+                with self.subTest(limit=limit), patch(f"backend.imports.{limit}", 1):
+                    response = upload(client)
+                    self.assertEqual(response.status_code, 201, response.text)
+                    item = response.json()["items"][0]
+                    self.assertEqual(item["error_code"], "image_too_large")
+                    self.assertIsNone(item["image_url"])
+        predictor.assert_not_called()
     def test_duplicate_csv_filename_rejects_batch_without_writing(self):
         with TestClient(create_app(self.data_dir)) as client:
             result = upload(client, MANIFEST + MANIFEST.split("\n", 1)[1])

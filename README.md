@@ -36,7 +36,7 @@ filename,declarant,plate_number,captured_at
 ore-01.png,示例申报人,京A12345,2026-11-29T10:00:00+08:00
 ```
 
-每批最多 20 张图片和 20 条 CSV 记录。整个请求体（含 CSV 和 multipart 编码）上限为 201 MiB，超出时返回 HTTP 413。文件名按大小写匹配且不得重复。采集时间需带时区，系统统一存为 UTC。支持 JPEG、PNG、WebP 和 BMP 静态图片。单图上限为 10 MiB 和 1600 万像素。保存前会纠正 EXIF 方向、转为 RGB JPEG，并将最长边限制在 2048 像素以内。
+每批最多 20 张图片和 20 条 CSV 记录。整个请求体（含 CSV 和 multipart 编码）上限为 201 MiB，超出时返回 HTTP 413。文件名按大小写匹配且不得重复。采集时间需带时区，系统统一存为 UTC。支持直接上传 JPG/JPEG、PNG、WebP 和 BMP 静态图片。单图上限为 32 MiB 和 4800 万像素。后端纠正 EXIF 方向并将长边缩至最多 2048 像素，再以 RGB JPEG 保存、预览和推理。
 
 | 接口 | 用途 |
 | --- | --- |

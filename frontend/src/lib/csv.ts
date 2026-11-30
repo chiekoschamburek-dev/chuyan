@@ -1,4 +1,4 @@
-import { IMPORT_LIMITS, type OreRecord } from '../types/api'
+import { IMPORT_LIMITS, MAX_IMAGE_MIB, MAX_IMAGE_MEGAPIXELS, type OreRecord } from '../types/api'
 import { ERROR_CODE_META, STATUS_META, formatLocalDateTime, hasTimezoneOffset } from './format'
 
 export const REQUIRED_MANIFEST_COLUMNS = [
@@ -300,7 +300,7 @@ export function reconcileManifestAndFiles(
         csvRow,
         file,
         state: 'image_too_large',
-        reason: '单张图片超过 10 MiB 上限，提交后将标记为 image_too_large',
+        reason: `单张图片超过 ${MAX_IMAGE_MIB} MiB 上限，提交后将标记为 image_too_large`,
         dimensions: dims,
       }
     }
@@ -311,7 +311,7 @@ export function reconcileManifestAndFiles(
         csvRow,
         file,
         state: 'image_too_large',
-        reason: `图片分辨率 ${dims.width}×${dims.height} 超过 1600 万像素上限`,
+        reason: `图片分辨率 ${dims.width}×${dims.height} 超过 ${MAX_IMAGE_MEGAPIXELS * 100} 万像素上限`,
         dimensions: dims,
       }
     }

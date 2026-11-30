@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type CSSProperties } from 'react'
 import { FileSpreadsheet, Layers } from 'lucide-react'
-import { IMPORT_LIMITS, type ImportResult, type OreRecord } from '../types/api'
+import { IMPORT_LIMITS, MAX_IMAGE_MIB, MAX_IMAGE_MEGAPIXELS, type ImportResult, type OreRecord } from '../types/api'
 import { ApiError, submitImportBatch } from '../lib/api'
 import { formatBytes } from '../lib/format'
 import { stamp } from '../lib/isx'
@@ -218,8 +218,8 @@ export function ImportWorkbench({
             <div className="isx-gauge" data-state="nominal" style={{ '--v': 1 } as CSSProperties}>
               <span className="isx-label">SINGLE SPECIMEN / 单图上限</span>
               <div className="isx-readout-value">
-                <span className="isx-num">16.0</span>
-                <span className="isx-unit">MP · 10 MIB</span>
+                <span className="isx-num">{MAX_IMAGE_MEGAPIXELS.toFixed(1)}</span>
+                <span className="isx-unit">MP · {MAX_IMAGE_MIB} MIB</span>
               </div>
               <div className="isx-gauge-track">
                 <div className="isx-gauge-fill" />

@@ -61,12 +61,15 @@ export interface ArchiveStats {
 }
 
 /** Backend enforced constraints from backend/imports.py */
+export const MAX_IMAGE_MIB = 32
+export const MAX_IMAGE_MEGAPIXELS = 48
+
 export const IMPORT_LIMITS = {
   MAX_ITEMS: 20,
   MAX_CSV_BYTES: 128 * 1024,
-  MAX_IMAGE_BYTES: 10 * 1024 * 1024,
-  MAX_IMPORT_BYTES: 20 * 10 * 1024 * 1024 + 1024 * 1024, // 201 MiB
-  MAX_PIXELS: 16_000_000,
+  MAX_IMAGE_BYTES: MAX_IMAGE_MIB * 1024 * 1024,
+  MAX_IMPORT_BYTES: 201 * 1024 * 1024,
+  MAX_PIXELS: MAX_IMAGE_MEGAPIXELS * 1_000_000,
   ALLOWED_EXTENSIONS: ['.jpg', '.jpeg', '.png', '.webp', '.bmp'] as const,
   ALLOWED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp', 'image/bmp'] as const,
 } as const

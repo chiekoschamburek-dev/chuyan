@@ -1,4 +1,4 @@
-import type { RecordError, RecordStatus } from '../types/api'
+import { MAX_IMAGE_MIB, MAX_IMAGE_MEGAPIXELS, type RecordError, type RecordStatus } from '../types/api'
 
 export const STATUS_META: Record<
   RecordStatus,
@@ -59,8 +59,8 @@ export const ERROR_CODE_META: Record<
   },
   image_too_large: {
     label: '图片体积或像素超限',
-    detail: '单张图片超过 10 MiB 或总像素数超过 1600 万像素上限。',
-    suggestion: '请压缩图片尺寸或体积至 10 MiB 及 1600 万像素以内后重新上传。',
+    detail: `单张图片超过 ${MAX_IMAGE_MIB} MiB 或总像素数超过 ${MAX_IMAGE_MEGAPIXELS * 100} 万像素上限。`,
+    suggestion: `请将图片缩至 ${MAX_IMAGE_MIB} MiB 和 ${MAX_IMAGE_MEGAPIXELS * 100} 万像素以内后重新上传。`,
   },
   inference_failed: {
     label: '模型推理失败',

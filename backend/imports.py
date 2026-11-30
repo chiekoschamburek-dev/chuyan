@@ -1,7 +1,7 @@
 import csv
 import logging
 from datetime import datetime
-from io import BytesIO, StringIO
+from io import SEEK_END, BytesIO, StringIO
 from uuid import uuid4
 
 from fastapi import UploadFile
@@ -12,10 +12,9 @@ from .storage import ImportedImage, utc_iso
 
 MAX_ITEMS = 20
 MAX_CSV_BYTES = 128 * 1024
-MAX_IMAGE_BYTES = 10 * 1024 * 1024
-# Reserve 1 MiB for the CSV and multipart overhead in a full batch.
-MAX_IMPORT_BYTES = MAX_ITEMS * MAX_IMAGE_BYTES + 1024 * 1024
-MAX_PIXELS = 16_000_000
+MAX_IMAGE_BYTES = 32 * 1024 * 1024
+MAX_IMPORT_BYTES = 201 * 1024 * 1024
+MAX_PIXELS = 48_000_000
 _REQUIRED_COLUMNS = {"filename", "declarant", "plate_number", "captured_at"}
 _IMAGE_FORMATS = ("JPEG", "PNG", "WEBP", "BMP")
 logger = logging.getLogger(__name__)
@@ -100,23 +99,23 @@ def process_image(
         item.error_code = "missing_image"
         return item
 
-    data = upload.file.read(MAX_IMAGE_BYTES + 1)
-    if len(data) > MAX_IMAGE_BYTES:
+    if upload.file.seek(0, SEEK_END) > MAX_IMAGE_BYTES:
         item.error_code = "image_too_large"
         return item
+    upload.file.seek(0)
     try:
-        with Image.open(BytesIO(data), formats=_IMAGE_FORMATS) as original:
+        with Image.open(upload.file, formats=_IMAGE_FORMATS) as original:
             if original.width * original.height > MAX_PIXELS:
                 item.error_code = "image_too_large"
                 return item
             if getattr(original, "is_animated", False):
                 item.error_code = "invalid_image"
                 return item
-            with ImageOps.exif_transpose(original) as oriented:
-                with oriented.convert("RGB") as rgb, BytesIO() as encoded:
-                    rgb.thumbnail((2048, 2048), Image.Resampling.LANCZOS)
-                    rgb.save(encoded, format="JPEG", quality=90)
-                    item.image = encoded.getvalue()
+            ImageOps.exif_transpose(original, in_place=True)
+            with original.convert("RGB") as rgb, BytesIO() as encoded:
+                rgb.thumbnail((2048, 2048), Image.Resampling.LANCZOS)
+                rgb.save(encoded, format="JPEG", quality=90)
+                item.image = encoded.getvalue()
     except Image.DecompressionBombError:
         item.error_code = "image_too_large"
         return item

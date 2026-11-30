@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Download, FileSpreadsheet, FileText, ImagePlus, Trash2, Upload } from 'lucide-react'
-import { IMPORT_LIMITS } from '../types/api'
+import { IMPORT_LIMITS, MAX_IMAGE_MIB, MAX_IMAGE_MEGAPIXELS } from '../types/api'
 import {
   buildTemplateCsv,
   parseManifestCsv,
@@ -314,7 +314,7 @@ export function ManifestUploadPanel({
                 : '拖放批量矿石影像，或点击多选添加'}
             </p>
             <p className="isx-readout-meta mt-1">
-              省略图片时有效清单行将标记为 missing_image · 单张 ≤ 10 MIB / 16 MP
+              省略图片时有效清单行将标记为 missing_image · 单张 ≤ {MAX_IMAGE_MIB} MIB / {MAX_IMAGE_MEGAPIXELS} MP
             </p>
           </div>
         </section>

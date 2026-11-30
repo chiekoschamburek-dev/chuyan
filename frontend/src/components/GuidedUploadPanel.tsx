@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Download, ImagePlus, Trash2, Upload } from 'lucide-react'
-import { IMPORT_LIMITS } from '../types/api'
+import { IMPORT_LIMITS, MAX_IMAGE_MIB, MAX_IMAGE_MEGAPIXELS } from '../types/api'
 import { buildManifestCsv, isSupportedImageExtension, triggerCsvDownload } from '../lib/csv'
 import {
   COMMON_PROVINCE_PREFIXES,
@@ -210,11 +210,11 @@ export function GuidedUploadPanel({
       const iso = datetimeLocalToIsoWithOffset(item.capturedLocal, timezoneOffset)
       if (!iso) issues.push('采集时间无效')
       if (item.file.size > IMPORT_LIMITS.MAX_IMAGE_BYTES) {
-        issues.push('体积 > 10 MiB')
+        issues.push(`体积 > ${MAX_IMAGE_MIB} MiB`)
         hardFail = true
       }
       if (item.dimensions && item.dimensions.width * item.dimensions.height > IMPORT_LIMITS.MAX_PIXELS) {
-        issues.push('像素 > 16 MP')
+        issues.push(`像素 > ${MAX_IMAGE_MEGAPIXELS} MP`)
         hardFail = true
       }
       if (!isSupportedImageExtension(item.file.name)) {
@@ -461,7 +461,7 @@ export function GuidedUploadPanel({
             拖拽矿石样本影像至此投料舱，或点击选择本地文件
           </p>
           <p className="isx-readout-meta mt-1.5">
-            FORMAT: JPEG / PNG / WEBP / BMP · SINGLE ≤ 10.0 MIB &amp; 16.0 MP · MAX 20 ITEMS / BATCH
+            FORMAT: JPEG / PNG / WEBP / BMP · SINGLE ≤ {MAX_IMAGE_MIB} MIB &amp; {MAX_IMAGE_MEGAPIXELS} MP · MAX 20 ITEMS / BATCH
           </p>
         </div>
       </div>
