@@ -109,18 +109,19 @@ export function ImportWorkbench({
     <div className="isx-enter space-y-6">
       {/* CHY-01 · SEC.A: Command Header & Real-Time Capacity Gauges */}
       <section className="isx-panel isx-panel--flush">
-        {/* Industrial Hatch Stencil Header + 1px Datum Reveal */}
-        <div className="isx-hazard-bar flex flex-wrap items-center justify-between gap-2 border-b border-isx-line px-4 py-1.5 sm:px-6">
-          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-isx-text uppercase">
-            ENDFIELD-CHY // ORE INGESTION BAY 01
-          </span>
-          <span className="isx-readout-meta">
-            PIPELINE: EXIF-ORIENT → RGB → MAX 2048PX · SYNC {stamp('time')}
-          </span>
-        </div>
-        <div className="isx-datum-line" />
+        <div className="isx-flush-clip bg-isx-panel">
+          {/* Industrial Hatch Stencil Header + 1px Datum Reveal */}
+          <div className="isx-hazard-bar flex flex-wrap items-center justify-between gap-2 border-b border-isx-line py-1.5 pr-5 pl-4 sm:pr-7 sm:pl-6">
+            <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-isx-text uppercase">
+              ENDFIELD-CHY // ORE INGESTION BAY 01
+            </span>
+            <span className="isx-readout-meta">
+              PIPELINE: EXIF-ORIENT → RGB → MAX 2048PX · SYNC {stamp('time')}
+            </span>
+          </div>
+          <div className="isx-datum-line" />
 
-        <div className="p-4 sm:p-6">
+          <div className="p-4 sm:p-6">
           <div className="isx-zone-head">
             <span className="isx-zone-id">CHY-01 · SEC.A</span>
             <h2 className="isx-zone-title">
@@ -232,6 +233,7 @@ export function ImportWorkbench({
               </div>
               <span className="isx-readout-meta">EXIF AUTO-TRANSPOSE · UTC ISO-8601</span>
             </div>
+          </div>
           </div>
         </div>
       </section>

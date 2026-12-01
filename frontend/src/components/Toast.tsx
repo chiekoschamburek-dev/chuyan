@@ -30,7 +30,7 @@ export function ToastStack({
         return (
           <div
             key={toast.id}
-            className="isx-enter isx-alert pointer-events-auto border border-isx-line bg-isx-panel"
+            className="isx-enter isx-alert isx-alert--elevated pointer-events-auto bg-isx-panel"
             data-state={stateAttr}
             role={toast.tone === 'error' ? 'alert' : 'status'}
           >

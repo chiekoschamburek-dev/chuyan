@@ -224,501 +224,592 @@
   }
 }
 
-/* ---------- 切角容器：外框线色 + 内层 inset 1px（cut - 1.414px） ---------- */
-.isx-cut,
-.isx-card,
-.isx-panel {
-  --c: var(--isx-cut);
-  --surface: var(--isx-panel);
-  --border-col: var(--isx-line);
-  position: relative;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--c)) 0,
-    100% var(--c),
-    100% 100%,
-    var(--c) 100%,
-    0 calc(100% - var(--c))
-  );
-  background: var(--border-col);
-}
-
-.isx-cut::before,
-.isx-card::before,
-.isx-panel::before {
-  --ci: calc(var(--c) - 1.414px);
-  content: "";
-  position: absolute;
-  inset: var(--isx-hairline);
-  z-index: 0;
-  pointer-events: none;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--ci)) 0,
-    100% var(--ci),
-    100% 100%,
-    var(--ci) 100%,
-    0 calc(100% - var(--ci))
-  );
-  background: var(--surface);
-}
-
-.isx-cut > *,
-.isx-card > *,
-.isx-panel > * {
-  position: relative;
-  z-index: 1;
-}
-
-.isx-cut--chip {
-  --c: var(--isx-cut-chip);
-}
-
-.isx-panel {
-  --c: var(--isx-cut-panel);
-  padding: var(--isx-pad);
-}
-
-.isx-card {
-  --c: var(--isx-cut);
-  padding: var(--isx-pad);
-}
-
-.isx-card--flush,
-.isx-panel--flush {
-  padding: 0;
-}
-
-.isx-card--raised {
-  --surface: var(--isx-raised);
-}
-
-.isx-card--interactive {
-  transition: background-color 0ms linear;
-}
-
-.isx-card--interactive:hover {
-  --surface: var(--isx-raised);
-}
-
-.isx-card--active {
-  --surface: var(--isx-raised);
-  --border-col: var(--isx-text-2);
-}
-
-/* ---------- HUD 分区标题 ---------- */
-.isx-zone-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--isx-s3);
-  padding-bottom: var(--isx-s2);
-  border-bottom: var(--isx-hairline) solid var(--isx-line);
-  margin-bottom: var(--isx-s4);
-}
-
-.isx-zone-id {
-  font: 500 10px/1.2 var(--isx-f-label);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--isx-text-2);
-}
-
-.isx-zone-title {
-  margin: 0;
-  font: 700 13px/1.2 var(--isx-f-body);
-  letter-spacing: 0;
-  color: var(--isx-text);
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--isx-s2);
-}
-
-.isx-zone-title span {
-  font: 500 11px/1.2 var(--isx-f-label);
-  letter-spacing: var(--isx-track);
-  text-transform: uppercase;
-  color: var(--isx-text-2);
-  transform: scaleX(1.06);
-  transform-origin: left;
-  display: inline-block;
-}
-
-.isx-zone-count {
-  margin-left: auto;
-  font: 500 10px/1.2 var(--isx-f-num);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--isx-text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- 字体分工：宽体大写英文标签 / 等宽数字读数 / 中文正文 ---------- */
-.isx-label {
-  font: 500 11px/1.2 var(--isx-f-label);
-  letter-spacing: var(--isx-track);
-  text-transform: uppercase;
-  color: var(--isx-text-2);
-  transform: scaleX(1.06);
-  transform-origin: left;
-  display: inline-block;
-}
-
-.isx-micro {
-  font: 500 10px/1.2 var(--isx-f-label);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--isx-text-2);
-}
-
-.isx-num {
-  font-family: var(--isx-f-num);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-  white-space: nowrap;
-}
-
-.isx-readout-value {
-  display: flex;
-  align-items: baseline;
-  gap: var(--isx-s1);
-}
-
-.isx-readout-value .isx-num {
-  font: 700 var(--isx-readout-size)/1.15 var(--isx-f-num);
-  letter-spacing: 0;
-  color: var(--isx-text);
-}
-
-.isx-readout--lg .isx-num {
-  font-size: 32px;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.isx-unit {
-  font: 500 10px/1.2 var(--isx-f-label);
-  letter-spacing: 0.14em;
-  color: var(--isx-text-2);
-  text-transform: uppercase;
-}
-
-.isx-readout-meta {
-  font: 500 10px/1.3 var(--isx-f-num);
-  letter-spacing: 0.08em;
-  color: var(--isx-text-3);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- 真实数据驱动状态条（颜色 0ms 瞬切，宽度 140ms） ---------- */
-.isx-gauge {
-  display: grid;
-  gap: var(--isx-s1);
-}
-
-.isx-gauge-track {
-  height: 2px;
-  width: 100%;
-  background: var(--isx-line-weak);
-  overflow: hidden;
-}
-
-.isx-gauge-fill {
-  height: 2px;
-  width: calc(var(--v, 0) * 100%);
-  background: var(--isx-state, var(--isx-nominal));
-  transition: width var(--isx-dur) var(--isx-ease), background-color 0ms linear;
-}
-
-.isx-gauge[data-state="nominal"] {
-  --isx-state: var(--isx-nominal);
-}
-
-.isx-gauge[data-state="caution"] {
-  --isx-state: var(--isx-caution);
-}
-
-.isx-gauge[data-state="interrupt"] {
-  --isx-state: var(--isx-interrupt);
-}
-
-.isx-gauge[data-state="interrupt"] .isx-gauge-track {
-  height: 4px;
-}
-
-.isx-gauge[data-state="interrupt"] .isx-gauge-fill {
-  height: 4px;
-  animation: isx-breathe 1000ms steps(2, end) infinite;
-}
-
-/* ---------- 语义状态点与告警通道（只传语义，绝不用作按钮强调） ---------- */
-.isx-dot {
-  width: 6px;
-  height: 6px;
-  display: inline-block;
-  flex-shrink: 0;
-  background: var(--isx-nominal);
-}
-
-.isx-dot[data-state="caution"] {
-  background: var(--isx-caution);
-}
-
-.isx-dot[data-state="interrupt"] {
-  background: var(--isx-interrupt);
-  animation: isx-breathe 1000ms steps(2, end) infinite;
-}
-
-.isx-alert {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--isx-s3);
-  border: var(--isx-hairline) solid var(--isx-line-weak);
-  border-left: 3px solid var(--isx-caution);
-  background: var(--isx-panel);
-  padding: var(--isx-s2) var(--isx-s3);
-  min-height: var(--isx-row);
-}
-
-.isx-alert[data-state="interrupt"] {
-  border-left-width: 4px;
-  border-left-color: var(--isx-interrupt);
-}
-
-.isx-alert[data-state="nominal"] {
-  border-left-color: var(--isx-nominal);
-}
-
-/* ---------- 按钮：唯一信号色只填充 ---------- */
-.isx-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--isx-s2);
-  min-height: var(--isx-row);
-  padding: 0 var(--isx-s3);
-  border: var(--isx-hairline) solid var(--isx-line);
-  background: var(--isx-panel);
-  font: 500 11px/1 var(--isx-f-label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--isx-text);
-  white-space: nowrap;
-  transition: background-color var(--isx-tick) var(--isx-ease);
-}
-
-.isx-btn:hover:not(:disabled) {
-  background: var(--isx-raised);
-}
-
-.isx-btn:disabled {
-  opacity: 0.42;
-}
-
-.isx-btn--sm {
-  min-height: 26px;
-  padding: 0 var(--isx-s2);
-  font-size: 10px;
-}
-
-.isx-btn--primary {
-  background: var(--isx-signal);
-  border-color: var(--isx-signal);
-  color: var(--isx-on-signal);
-  font-weight: 700;
-}
-
-.isx-btn--primary:hover:not(:disabled) {
-  background: var(--isx-signal-hover);
-  border-color: var(--isx-signal-hover);
-}
-
-.isx-btn[aria-pressed="true"] {
-  background: var(--isx-signal);
-  border-color: var(--isx-signal);
-  color: var(--isx-on-signal);
-  font-weight: 700;
-}
-
-.isx-btn[aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--isx-signal-hover);
-  border-color: var(--isx-signal-hover);
-  color: var(--isx-on-signal);
-}
-
-/* ---------- 工业表单输入 ---------- */
-.isx-input {
-  width: 100%;
-  min-height: var(--isx-row);
-  padding: 0 var(--isx-s3);
-  border: var(--isx-hairline) solid var(--isx-line);
-  background: var(--isx-page);
-  color: var(--isx-text);
-  font: 400 13px/1.3 var(--isx-f-body);
-  outline: none;
-}
-
-.isx-input--mono {
-  font-family: var(--isx-f-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-}
-
-.isx-input--auto {
-  width: auto;
-  min-height: 26px;
-  padding: 0 24px 0 8px;
-  font-size: 11px;
-}
-
-.isx-input:focus {
-  border-color: var(--isx-text);
-  outline: 1px solid var(--isx-signal);
-  outline-offset: 0;
-}
-
-.isx-input::placeholder {
-  color: var(--isx-text-3);
-}
-
-.isx-input--caution {
-  border-left: 3px solid var(--isx-caution);
-}
-
-/* ---------- 精密表格 ---------- */
-.isx-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.isx-table th,
-.isx-table td {
-  height: var(--isx-row);
-  padding: var(--isx-s2) var(--isx-s3);
-  border-bottom: var(--isx-hairline) solid var(--isx-line-weak);
-  text-align: left;
-  white-space: nowrap;
-  vertical-align: middle;
-}
-
-.isx-table thead th {
-  font: 500 10px/1.2 var(--isx-f-label);
-  letter-spacing: var(--isx-track);
-  text-transform: uppercase;
-  color: var(--isx-text-2);
-  border-bottom: var(--isx-hairline) solid var(--isx-line);
-  background: var(--isx-panel);
-}
-
-.isx-table tbody tr:hover {
-  background: var(--isx-raised);
-}
-
-.isx-table .num {
-  text-align: right;
-  font-family: var(--isx-f-num);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- 顶栏 / 导航标签 / 底栏 ---------- */
-.isx-top {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  min-height: var(--isx-s16);
-  background: var(--isx-page);
-  border-bottom: var(--isx-hairline) solid var(--isx-line);
-}
-
-.isx-tab {
-  min-height: 32px;
-  padding: 0 var(--isx-s3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--isx-s2);
-  border: var(--isx-hairline) solid var(--isx-line-weak);
-  background: var(--isx-panel);
-  font: 500 11px/1 var(--isx-f-label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--isx-text-2);
-  white-space: nowrap;
-  transition: background-color var(--isx-tick) var(--isx-ease);
-}
-
-.isx-tab:hover {
-  background: var(--isx-raised);
-  color: var(--isx-text);
-}
-
-.isx-tab[aria-selected="true"] {
-  background: var(--isx-signal);
-  border-color: var(--isx-signal);
-  color: var(--isx-on-signal);
-  font-weight: 700;
-}
-
-.isx-foot {
-  min-height: 44px;
-  border-top: var(--isx-hairline) solid var(--isx-line);
-  background: var(--isx-page);
-}
-
-/* ---------- 工业斜纹警示带（纯 SVG 图案，无 CSS 渐变） ---------- */
-.isx-hazard-bar {
-  background-color: var(--isx-panel);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M-4,4 L4,-4 M0,16 L16,0 M12,20 L20,12' stroke='%2366737B' stroke-opacity='0.22' stroke-width='3'/%3E%3C/svg%3E");
-  background-size: 16px 16px;
-}
-
-:root[data-isx-preset="daylight"] .isx-hazard-bar {
-  background-color: #F3F2EA;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M-4,4 L4,-4 M0,16 L16,0 M12,20 L20,12' stroke='%23F5CE00' stroke-opacity='0.48' stroke-width='4'/%3E%3C/svg%3E");
-}
-
-/* ---------- 极弱工程标尺网格（纯 SVG 1px 细线，用于画布与投料舱） ---------- */
-.isx-tech-grid {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%2366737B' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 32px 32px;
-}
-
-:root[data-isx-preset="cold-store"] .isx-tech-grid,
-:root[data-isx-preset="daylight"] .isx-tech-grid {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%23484F56' stroke-opacity='0.075' stroke-width='1'/%3E%3C/svg%3E");
-}
-
-:root[data-isx-preset="daylight"] .isx-datum-line {
-  height: 2px;
-  border-bottom: 1px solid #111315;
-}
-
-/* ---------- 光学标尺网格（SVG 1px 细线，仅用于矿样放大检定视窗） ---------- */
-.isx-reticle {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23C8F04B' stroke-opacity='0.24' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 40px 40px;
-}
-
-:root[data-isx-preset="daylight"] .isx-reticle {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23F5CE00' stroke-opacity='0.3' stroke-width='1'/%3E%3C/svg%3E");
-}
-
-/* ---------- 两级分组表头（50-data.md §2：唯一允许的 2px 表头分组线） ---------- */
-.isx-table thead tr.isx-group-row th {
-  height: 26px;
-  padding: 0 var(--isx-s3);
-  font: 500 9px/1 var(--isx-f-label);
-  letter-spacing: 0.18em;
-  color: var(--isx-text-3);
-  background: var(--isx-page);
-  border-bottom: 1px solid var(--isx-line-weak);
-}
-
-.isx-table th.isx-group-sep,
-.isx-table td.isx-group-sep {
-  border-left: 2px solid var(--isx-line-weak);
+@layer components {
+  /* ---------- 切角容器：外框线色 + 内层 inset 1px（cut - 1.414px） ---------- */
+  .isx-cut,
+  .isx-card,
+  .isx-panel {
+    --c: var(--isx-cut);
+    --surface: var(--isx-panel);
+    --border-col: var(--isx-line);
+    position: relative;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--c)) 0,
+      100% var(--c),
+      100% 100%,
+      var(--c) 100%,
+      0 calc(100% - var(--c))
+    );
+    background: var(--border-col);
+  }
+
+  .isx-cut::before,
+  .isx-card::before,
+  .isx-panel::before {
+    --ci: calc(var(--c) - 1.414px);
+    content: "";
+    position: absolute;
+    inset: var(--isx-hairline);
+    z-index: 0;
+    pointer-events: none;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--ci)) 0,
+      100% var(--ci),
+      100% 100%,
+      var(--ci) 100%,
+      0 calc(100% - var(--ci))
+    );
+    background: var(--surface);
+  }
+
+  .isx-cut > *,
+  .isx-card > *,
+  .isx-panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .isx-cut--chip {
+    --c: var(--isx-cut-chip);
+  }
+
+  .isx-panel {
+    --c: var(--isx-cut-panel);
+    padding: var(--isx-pad);
+  }
+
+  .isx-card {
+    --c: var(--isx-cut);
+    padding: var(--isx-pad);
+  }
+
+  .isx-card--flush,
+  .isx-panel--flush {
+    padding: var(--isx-hairline);
+  }
+
+  .isx-flush-clip {
+    --ci: calc(var(--c, var(--isx-cut)) - 0.586px);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--ci)) 0,
+      100% var(--ci),
+      100% 100%,
+      var(--ci) 100%,
+      0 calc(100% - var(--ci))
+    );
+  }
+
+  .isx-card--raised {
+    --surface: var(--isx-raised);
+  }
+
+  .isx-card--interactive {
+    transition: background-color 0ms linear;
+  }
+
+  .isx-card--interactive:hover {
+    --surface: var(--isx-raised);
+  }
+
+  .isx-card--active {
+    --surface: var(--isx-raised);
+    --border-col: var(--isx-text-2);
+  }
+
+  /* ---------- HUD 分区标题 ---------- */
+  .isx-zone-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--isx-s3);
+    padding-bottom: var(--isx-s2);
+    border-bottom: var(--isx-hairline) solid var(--isx-line);
+    margin-bottom: var(--isx-s4);
+  }
+
+  .isx-zone-id {
+    font: 500 10px/1.2 var(--isx-f-label);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--isx-text-2);
+  }
+
+  .isx-zone-title {
+    margin: 0;
+    font: 700 13px/1.2 var(--isx-f-body);
+    letter-spacing: 0;
+    color: var(--isx-text);
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--isx-s2);
+  }
+
+  .isx-zone-title span {
+    font: 500 11px/1.2 var(--isx-f-label);
+    letter-spacing: var(--isx-track);
+    text-transform: uppercase;
+    color: var(--isx-text-2);
+    display: inline-block;
+  }
+
+  .isx-zone-count {
+    margin-left: auto;
+    font: 500 10px/1.2 var(--isx-f-num);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--isx-text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 字体分工：宽字距大写标签 / 等宽数字读数 / 中文正文 ---------- */
+  .isx-label {
+    font: 500 11px/1.2 var(--isx-f-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--isx-text-2);
+    display: inline-block;
+  }
+
+  .isx-micro {
+    font: 500 10px/1.2 var(--isx-f-label);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--isx-text-2);
+  }
+
+  .isx-num {
+    font-family: var(--isx-f-num);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    white-space: nowrap;
+  }
+
+  .isx-readout-value {
+    display: flex;
+    align-items: baseline;
+    gap: var(--isx-s1);
+  }
+
+  .isx-readout-value .isx-num {
+    font: 700 var(--isx-readout-size)/1.15 var(--isx-f-num);
+    letter-spacing: 0;
+    color: var(--isx-text);
+  }
+
+  .isx-readout--lg .isx-num {
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .isx-unit {
+    font: 500 10px/1.2 var(--isx-f-label);
+    letter-spacing: 0.14em;
+    color: var(--isx-text-2);
+    text-transform: uppercase;
+  }
+
+  .isx-readout-meta {
+    font: 500 10px/1.3 var(--isx-f-num);
+    letter-spacing: 0.08em;
+    color: var(--isx-text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 真实数据驱动状态条（颜色 0ms 瞬切，宽度 140ms） ---------- */
+  .isx-gauge {
+    display: grid;
+    min-width: 0;
+    gap: var(--isx-s1);
+  }
+
+  .isx-gauge-track {
+    height: 2px;
+    width: 100%;
+    background: var(--isx-line-weak);
+    overflow: hidden;
+  }
+
+  .isx-gauge-fill {
+    height: 2px;
+    width: calc(var(--v, 0) * 100%);
+    background: var(--isx-state, var(--isx-nominal));
+    transition: width var(--isx-dur) var(--isx-ease), background-color 0ms linear;
+  }
+
+  .isx-gauge[data-state="nominal"] {
+    --isx-state: var(--isx-nominal);
+  }
+
+  .isx-gauge[data-state="caution"] {
+    --isx-state: var(--isx-caution);
+  }
+
+  .isx-gauge[data-state="interrupt"] {
+    --isx-state: var(--isx-interrupt);
+  }
+
+  .isx-gauge[data-state="interrupt"] .isx-gauge-track {
+    height: 4px;
+  }
+
+  .isx-gauge[data-state="interrupt"] .isx-gauge-fill {
+    height: 4px;
+    animation: isx-breathe 1000ms steps(2, end) infinite;
+  }
+
+  /* ---------- 语义状态点与告警通道（只传语义，绝不用作按钮强调） ---------- */
+  .isx-dot {
+    width: 6px;
+    height: 6px;
+    display: inline-block;
+    flex-shrink: 0;
+    background: var(--isx-nominal);
+  }
+
+  .isx-dot[data-state="caution"] {
+    background: var(--isx-caution);
+  }
+
+  .isx-dot[data-state="interrupt"] {
+    background: var(--isx-interrupt);
+    animation: isx-breathe 1000ms steps(2, end) infinite;
+  }
+
+  .isx-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--isx-s3);
+    border: var(--isx-hairline) solid var(--isx-line-weak);
+    border-left: 3px solid var(--isx-caution);
+    background: var(--isx-panel);
+    padding: var(--isx-s2) var(--isx-s3);
+    min-height: var(--isx-row);
+  }
+
+  .isx-alert--elevated {
+    border-top-color: var(--isx-line);
+    border-right-color: var(--isx-line);
+    border-bottom-color: var(--isx-line);
+  }
+
+  .isx-alert[data-state="interrupt"] {
+    border-left-width: 4px;
+    border-left-color: var(--isx-interrupt);
+  }
+
+  .isx-alert[data-state="nominal"] {
+    border-left-color: var(--isx-nominal);
+  }
+
+  /* ---------- 按钮：唯一信号色只填充 ---------- */
+  .isx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--isx-s2);
+    min-height: var(--isx-row);
+    padding: 0 var(--isx-s3);
+    border: var(--isx-hairline) solid var(--isx-line);
+    background: var(--isx-panel);
+    font: 500 11px/1 var(--isx-f-label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--isx-text);
+    white-space: nowrap;
+    transition: background-color var(--isx-tick) var(--isx-ease);
+  }
+
+  .isx-btn:hover:not(:disabled) {
+    background: var(--isx-raised);
+  }
+
+  .isx-btn:disabled {
+    opacity: 0.42;
+  }
+
+  .isx-btn--sm {
+    min-height: 26px;
+    padding: 0 var(--isx-s2);
+    font-size: 10px;
+  }
+
+  .isx-btn--primary {
+    background: var(--isx-signal);
+    border-color: var(--isx-signal);
+    color: var(--isx-on-signal);
+    font-weight: 700;
+  }
+
+  .isx-btn--primary:hover:not(:disabled) {
+    background: var(--isx-signal-hover);
+    border-color: var(--isx-signal-hover);
+  }
+
+  .isx-btn[aria-pressed="true"] {
+    background: var(--isx-signal);
+    border-color: var(--isx-signal);
+    color: var(--isx-on-signal);
+    font-weight: 700;
+  }
+
+  .isx-btn[aria-pressed="true"]:hover:not(:disabled) {
+    background: var(--isx-signal-hover);
+    border-color: var(--isx-signal-hover);
+    color: var(--isx-on-signal);
+  }
+
+  /* ---------- 工业表单输入 ---------- */
+  .isx-input {
+    width: 100%;
+    min-height: var(--isx-row);
+    padding: 0 var(--isx-s3);
+    border: var(--isx-hairline) solid var(--isx-line);
+    background: var(--isx-page);
+    color: var(--isx-text);
+    font: 400 13px/1.3 var(--isx-f-body);
+    outline: none;
+  }
+
+  .isx-input--mono {
+    font-family: var(--isx-f-num);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+
+  .isx-input--auto {
+    width: auto;
+    min-height: 26px;
+    padding: 0 24px 0 8px;
+    font-size: 11px;
+  }
+
+  .isx-input:focus {
+    border-color: var(--isx-text);
+    outline: 1px solid var(--isx-signal);
+    outline-offset: 0;
+  }
+
+  .isx-input::placeholder {
+    color: var(--isx-text-3);
+  }
+
+  .isx-input--caution {
+    border-left: 3px solid var(--isx-caution);
+  }
+
+  /* ---------- 精密表格 ---------- */
+  .isx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .isx-table th,
+  .isx-table td {
+    height: var(--isx-row);
+    padding: var(--isx-s2) var(--isx-s3);
+    border-bottom: var(--isx-hairline) solid var(--isx-line-weak);
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .isx-table thead th {
+    font: 500 10px/1.2 var(--isx-f-label);
+    letter-spacing: var(--isx-track);
+    text-transform: uppercase;
+    color: var(--isx-text-2);
+    border-bottom: var(--isx-hairline) solid var(--isx-line);
+    background: var(--isx-panel);
+  }
+
+  .isx-table tbody tr:hover {
+    background: var(--isx-raised);
+  }
+
+  .isx-table .num {
+    text-align: right;
+    font-family: var(--isx-f-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 顶栏 / 导航标签 / 底栏 ---------- */
+  .isx-top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-height: var(--isx-s16);
+    background: var(--isx-page);
+    border-bottom: var(--isx-hairline) solid var(--isx-line);
+  }
+
+  .isx-tab {
+    min-height: 32px;
+    padding: 0 var(--isx-s3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--isx-s2);
+    border: var(--isx-hairline) solid var(--isx-line-weak);
+    background: var(--isx-panel);
+    font: 500 11px/1 var(--isx-f-label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--isx-text-2);
+    white-space: nowrap;
+    transition: background-color var(--isx-tick) var(--isx-ease);
+  }
+
+  .isx-tab:hover {
+    background: var(--isx-raised);
+    color: var(--isx-text);
+  }
+
+  .isx-tab[aria-selected="true"] {
+    background: var(--isx-signal);
+    border-color: var(--isx-signal);
+    color: var(--isx-on-signal);
+    font-weight: 700;
+  }
+
+  :root[data-isx-preset="daylight"] .isx-btn--primary,
+  :root[data-isx-preset="daylight"] .isx-btn[aria-pressed="true"],
+  :root[data-isx-preset="daylight"] .isx-tab[aria-selected="true"] {
+    border-color: var(--isx-on-signal);
+  }
+
+  :root[data-isx-preset="daylight"] .isx-btn--primary:hover:not(:disabled),
+  :root[data-isx-preset="daylight"] .isx-btn[aria-pressed="true"]:hover:not(:disabled) {
+    border-color: var(--isx-on-signal);
+  }
+
+  .isx-foot {
+    min-height: 44px;
+    border-top: var(--isx-hairline) solid var(--isx-line);
+    background: var(--isx-page);
+  }
+
+  /* ---------- 工业斜纹警示带（纯 SVG 图案，无 CSS 渐变） ---------- */
+  .isx-hazard-bar {
+    background-color: var(--isx-panel);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M-4,4 L4,-4 M0,16 L16,0 M12,20 L20,12' stroke='%2366737B' stroke-opacity='0.22' stroke-width='3'/%3E%3C/svg%3E");
+    background-size: 16px 16px;
+  }
+
+  :root[data-isx-preset="daylight"] .isx-hazard-bar {
+    background-color: #F3F2EA;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M-4,4 L4,-4 M0,16 L16,0 M12,20 L20,12' stroke='%23F5CE00' stroke-opacity='0.48' stroke-width='4'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- 极弱工程标尺网格（纯 SVG 1px 细线，用于画布与投料舱） ---------- */
+  .isx-tech-grid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%2366737B' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+  }
+
+  :root[data-isx-preset="cold-store"] .isx-tech-grid,
+  :root[data-isx-preset="daylight"] .isx-tech-grid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M32 0H0V32' fill='none' stroke='%23484F56' stroke-opacity='0.075' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  :root[data-isx-preset="daylight"] .isx-datum-line {
+    height: 2px;
+    border-bottom: 1px solid #111315;
+  }
+
+  /* ---------- 光学标尺网格（SVG 1px 细线，仅用于矿样放大检定视窗） ---------- */
+  .isx-reticle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23C8F04B' stroke-opacity='0.24' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 40px 40px;
+  }
+
+  :root[data-isx-preset="daylight"] .isx-reticle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M40 0H0V40' fill='none' stroke='%23F5CE00' stroke-opacity='0.3' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- 两级分组表头（50-data.md §2：唯一允许的 2px 表头分组线） ---------- */
+  .isx-table thead tr.isx-group-row th {
+    height: 26px;
+    padding: 0 var(--isx-s3);
+    font: 500 9px/1 var(--isx-f-label);
+    letter-spacing: 0.18em;
+    color: var(--isx-text-3);
+    background: var(--isx-page);
+    border-bottom: 1px solid var(--isx-line-weak);
+  }
+
+  .isx-table th.isx-group-sep,
+  .isx-table td.isx-group-sep {
+    border-left: 2px solid var(--isx-line-weak);
+  }
+
+  .isx-enter {
+    animation: isx-enter var(--isx-enter) var(--isx-ease) both;
+  }
+
+  /* 顶部 1px 信号基准线入场锁止 */
+  .isx-datum-line {
+    height: 1px;
+    width: 100%;
+    background: var(--isx-signal);
+    transform-origin: left center;
+    animation: isx-datum-draw var(--isx-enter) var(--isx-ease) both;
+  }
+
+  /* 线性机械加载轨道（替代一切旋转 spinner） */
+  .isx-linear-track {
+    position: relative;
+    height: 2px;
+    width: 100%;
+    overflow: hidden;
+    background: var(--isx-line-weak);
+  }
+
+  .isx-linear-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34%;
+    height: 2px;
+    background: var(--isx-signal);
+    animation: isx-linear-sweep 420ms linear infinite;
+  }
+
+  /* 光学视窗单次激光扫描线 */
+  .isx-scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--isx-signal);
+    pointer-events: none;
+    z-index: 15;
+    animation: isx-scan-pass 460ms linear forwards;
+  }
+
+  /* 按钮按压 90ms 机械微行程 */
+  .isx-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  /* ---------- 窄屏重排（720px 以下） ---------- */
+  @media (max-width: 720px) {
+    .isx-tab {
+      min-height: 36px;
+      padding: 0 var(--isx-s2);
+    }
+    .isx-btn {
+      min-height: 36px;
+    }
+    .isx-btn--sm {
+      min-height: 30px;
+    }
+  }
 }
 
 /* ---------- 莱茵生命机械动效：基准线展开 / 线性加载扫频 / 单次激光扫帧 ---------- */
@@ -772,71 +863,6 @@
   100% {
     top: calc(100% - 2px);
     opacity: 0;
-  }
-}
-
-.isx-enter {
-  animation: isx-enter var(--isx-enter) var(--isx-ease) both;
-}
-
-/* 顶部 1px 信号基准线入场锁止 */
-.isx-datum-line {
-  height: 1px;
-  width: 100%;
-  background: var(--isx-signal);
-  transform-origin: left center;
-  animation: isx-datum-draw var(--isx-enter) var(--isx-ease) both;
-}
-
-/* 线性机械加载轨道（替代一切旋转 spinner） */
-.isx-linear-track {
-  position: relative;
-  height: 2px;
-  width: 100%;
-  overflow: hidden;
-  background: var(--isx-line-weak);
-}
-
-.isx-linear-bar {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 34%;
-  height: 2px;
-  background: var(--isx-signal);
-  animation: isx-linear-sweep 420ms linear infinite;
-}
-
-/* 光学视窗单次激光扫描线 */
-.isx-scan-beam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--isx-signal);
-  pointer-events: none;
-  z-index: 15;
-  animation: isx-scan-pass 460ms linear forwards;
-}
-
-/* 按钮按压 90ms 机械微行程 */
-.isx-btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-/* ---------- 窄屏重排（720px 以下） ---------- */
-@media (max-width: 720px) {
-  .isx-label {
-    transform: none;
-  }
-  .isx-tab {
-    min-height: 36px;
-    padding: 0 var(--isx-s2);
-  }
-  .isx-btn {
-    min-height: 36px;
-  }
-  .isx-btn--sm {
-    min-height: 30px;
   }
 }
 

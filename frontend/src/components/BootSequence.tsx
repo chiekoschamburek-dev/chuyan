@@ -61,100 +61,106 @@ export function BootSequence({ visible, backendOnline, onComplete }: BootSequenc
       }`}
       aria-label="终端初始化校准"
     >
-      <div className="isx-panel w-full max-w-xl">
-        {/* Industrial Hatch Header */}
-        <div className="isx-hazard-bar -mx-4 -mt-4 mb-4 flex items-center justify-between border-b border-isx-line px-4 py-1.5">
-          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-isx-text uppercase">
-            RHINE-ENDFIELD JOINT PROTOCOL // CHY-01
-          </span>
-          <span className="isx-num text-[10px] text-isx-text2">
-            {String(Math.round(progress * 100)).padStart(3, '0')}%
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4 border-b border-isx-line-weak pb-4">
-          <BrandMark className="h-11 w-11 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <span className="isx-label">ORE ASSAY TERMINAL // INITIALIZING</span>
-            <p className="mt-1 text-lg font-bold tracking-normal text-isx-text">
-              雏雁矿种视觉鉴真终端
-            </p>
-          </div>
-          <span className="bg-isx-signal px-2 py-1 font-mono text-[10px] font-bold tracking-[0.16em] text-isx-on-signal">
-            BOOT
-          </span>
-        </div>
-
-        {/* Sequential Module Checks */}
-        <div className="mt-4 space-y-2 font-mono text-xs">
-          {CHECK_LINES.map((line, index) => {
-            const active = step > index
-            return (
-              <div
-                key={line.id}
-                className={`flex items-center justify-between border border-isx-line-weak bg-isx-page px-3 py-2 transition-opacity duration-[90ms] ${
-                  active ? 'opacity-100' : 'opacity-25'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="text-[10px] text-isx-text3">{line.id}</span>
-                  <span className="text-[11px] tracking-[0.08em] text-isx-text">{line.module}</span>
-                </div>
-                <span className="text-[10px] font-bold tracking-[0.14em] text-isx-text2">
-                  [{active ? line.status : 'WAIT'}]
-                </span>
-              </div>
-            )
-          })}
-
-          <div
-            className={`flex items-center justify-between border border-isx-line-weak bg-isx-page px-3 py-2 transition-opacity duration-[90ms] ${
-              step >= 4 ? 'opacity-100' : 'opacity-25'
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="text-[10px] text-isx-text3">04</span>
-              <span className="text-[11px] tracking-[0.08em] text-isx-text">
-                SQLITE-WAL BACKEND HEARTBEAT
-              </span>
-            </div>
-            <span
-              className={`text-[10px] font-bold tracking-[0.14em] ${
-                backendOnline === false
-                  ? 'text-isx-interrupt'
-                  : backendOnline === true
-                    ? 'text-isx-text'
-                    : 'text-isx-caution'
-              }`}
-            >
-              [
-              {backendOnline === true
-                ? 'NOMINAL'
-                : backendOnline === false
-                  ? 'OFFLINE'
-                  : 'PROBING'}
-              ]
+      <div className="isx-panel isx-panel--flush w-full max-w-xl">
+        <div className="isx-flush-clip bg-isx-panel">
+          {/* Industrial Hatch Header */}
+          <div className="isx-hazard-bar flex items-center justify-between gap-2 border-b border-isx-line py-1.5 pr-5 pl-4">
+            <span className="min-w-0 truncate font-mono text-[10px] font-bold tracking-[0.18em] text-isx-text uppercase">
+              RHINE-ENDFIELD JOINT PROTOCOL // CHY-01
+            </span>
+            <span className="isx-num shrink-0 text-[10px] text-isx-text2">
+              {String(Math.round(progress * 100)).padStart(3, '0')}%
             </span>
           </div>
-        </div>
 
-        {/* Linear Calibration Gauge */}
-        <div className="mt-4">
-          <div className="isx-gauge-track h-1">
-            <div
-              className="h-full bg-isx-signal transition-[width] duration-[140ms]"
-              style={{ width: `${progress * 100}%` }}
-            />
-          </div>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="isx-micro">DATUM CALIBRATION // LINEAR LOCK</span>
-            <button
-              type="button"
-              onClick={onComplete}
-              className="isx-micro px-1 py-0.5 text-isx-text underline decoration-isx-line underline-offset-4 hover:bg-isx-signal hover:text-isx-on-signal hover:no-underline"
-            >
-              SKIP &gt;
-            </button>
+          <div className="p-4">
+            <div className="flex items-center gap-4 border-b border-isx-line-weak pb-4">
+              <BrandMark className="h-11 w-11 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <span className="isx-label">ORE ASSAY TERMINAL // INITIALIZING</span>
+                <p className="mt-1 text-lg font-bold tracking-normal text-isx-text">
+                  雏雁矿种视觉鉴真终端
+                </p>
+              </div>
+              <span className="shrink-0 bg-isx-signal px-2 py-1 font-mono text-[10px] font-bold tracking-[0.16em] text-isx-on-signal">
+                BOOT
+              </span>
+            </div>
+
+            {/* Sequential Module Checks */}
+            <div className="mt-4 space-y-2 font-mono text-xs">
+              {CHECK_LINES.map((line, index) => {
+                const active = step > index
+                return (
+                  <div
+                    key={line.id}
+                    className={`flex items-center justify-between gap-2 border border-isx-line-weak bg-isx-page px-3 py-2 transition-opacity duration-[90ms] ${
+                      active ? 'opacity-100' : 'opacity-25'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="shrink-0 text-[10px] text-isx-text3">{line.id}</span>
+                      <span className="min-w-0 truncate text-[11px] tracking-[0.08em] text-isx-text">
+                        {line.module}
+                      </span>
+                    </div>
+                    <span className="shrink-0 text-[10px] font-bold tracking-[0.14em] text-isx-text2">
+                      [{active ? line.status : 'WAIT'}]
+                    </span>
+                  </div>
+                )
+              })}
+
+              <div
+                className={`flex items-center justify-between gap-2 border border-isx-line-weak bg-isx-page px-3 py-2 transition-opacity duration-[90ms] ${
+                  step >= 4 ? 'opacity-100' : 'opacity-25'
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="shrink-0 text-[10px] text-isx-text3">04</span>
+                  <span className="min-w-0 truncate text-[11px] tracking-[0.08em] text-isx-text">
+                    SQLITE-WAL BACKEND HEARTBEAT
+                  </span>
+                </div>
+                <span
+                  className={`shrink-0 text-[10px] font-bold tracking-[0.14em] ${
+                    backendOnline === false
+                      ? 'text-isx-interrupt'
+                      : backendOnline === true
+                        ? 'text-isx-text'
+                        : 'text-isx-caution'
+                  }`}
+                >
+                  [
+                  {backendOnline === true
+                    ? 'NOMINAL'
+                    : backendOnline === false
+                      ? 'OFFLINE'
+                      : 'PROBING'}
+                  ]
+                </span>
+              </div>
+            </div>
+
+            {/* Linear Calibration Gauge */}
+            <div className="mt-4">
+              <div className="isx-gauge-track h-1">
+                <div
+                  className="h-full bg-isx-signal transition-[width] duration-[140ms]"
+                  style={{ width: `${progress * 100}%` }}
+                />
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="isx-micro min-w-0 truncate">DATUM CALIBRATION // LINEAR LOCK</span>
+                <button
+                  type="button"
+                  onClick={onComplete}
+                  className="isx-micro shrink-0 px-1 py-0.5 text-isx-text underline decoration-isx-line underline-offset-4 hover:bg-isx-signal hover:text-isx-on-signal hover:no-underline"
+                >
+                  SKIP &gt;
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

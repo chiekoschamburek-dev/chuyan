@@ -256,10 +256,10 @@ export function RecordsArchive({
                   selected ? 'isx-card--active' : ''
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="isx-label">{kpi.label}</span>
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="isx-label min-w-0">{kpi.label}</span>
                   {selected && (
-                    <span className="bg-isx-signal px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-isx-on-signal uppercase">
+                    <span className="shrink-0 bg-isx-signal px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-isx-on-signal uppercase">
                       ACTIVE
                     </span>
                   )}
@@ -301,8 +301,11 @@ export function RecordsArchive({
           </span>
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-          <div className="lg:col-span-3">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-12"
+        >
+          <div className="min-w-0 xl:col-span-3">
             <label className="isx-label">PLATE EXACT / 车牌精确检索</label>
             <input
               type="text"
@@ -313,7 +316,7 @@ export function RecordsArchive({
             />
           </div>
 
-          <div className="lg:col-span-3">
+          <div className="min-w-0 xl:col-span-3">
             <label className="isx-label">CAPTURED FROM / 起始时间</label>
             <input
               type="datetime-local"
@@ -327,7 +330,7 @@ export function RecordsArchive({
             />
           </div>
 
-          <div className="lg:col-span-3">
+          <div className="min-w-0 xl:col-span-3">
             <label className="isx-label">CAPTURED TO / 截止时间</label>
             <input
               type="datetime-local"
@@ -341,10 +344,10 @@ export function RecordsArchive({
             />
           </div>
 
-          <div className="flex items-end gap-2 lg:col-span-3">
-            <button type="submit" className="isx-btn isx-btn--primary flex-1">
-              <Search className="h-3.5 w-3.5" />
-              <span>检索 QUERY</span>
+          <div className="flex min-w-0 items-end gap-2 sm:col-span-2 xl:col-span-3">
+            <button type="submit" className="isx-btn isx-btn--primary min-w-0 flex-1">
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">检索 QUERY</span>
             </button>
             <button
               type="button"
@@ -352,7 +355,7 @@ export function RecordsArchive({
                 onStatsRefresh()
                 fetchRecords()
               }}
-              className="isx-btn"
+              className="isx-btn shrink-0"
               title="刷新档案数据"
               aria-label="刷新档案数据"
             >
@@ -362,7 +365,7 @@ export function RecordsArchive({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="isx-btn"
+                className="isx-btn shrink-0"
                 title="重置全部筛选条件"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -529,88 +532,93 @@ export function RecordsArchive({
                   onClick={() => onOpenRecord(record, page.items)}
                   className="isx-card isx-card--flush isx-card--interactive group flex cursor-pointer flex-col"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-isx-line-weak bg-[#07090A]">
-                    {imgSrc ? (
-                      <>
-                        <img
-                          src={imgSrc}
-                          alt={record.filename}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
-                        />
-                        <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 border border-[#66737B] bg-[#0A0C0E] px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#F2F4F3] uppercase opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-                          <Maximize2 className="h-3 w-3" />
-                          ASSAY
-                        </span>
-                      </>
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center">
-                        <FileImage className="h-6 w-6 text-isx-text3" />
-                        <span className="mt-2 font-mono text-[11px] font-bold text-isx-text2">
-                          {record.error_code
-                            ? ERROR_CODE_META[record.error_code].label
-                            : 'NO IMAGE'}
-                        </span>
-                      </div>
-                    )}
+                  <div className="isx-flush-clip flex flex-1 flex-col">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-isx-line-weak bg-[#07090A]">
+                      {imgSrc ? (
+                        <>
+                          <img
+                            src={imgSrc}
+                            alt={record.filename}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
+                          />
+                          <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 border border-[#66737B] bg-[#0A0C0E] px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#F2F4F3] uppercase opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                            <Maximize2 className="h-3 w-3" />
+                            ASSAY
+                          </span>
+                        </>
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center">
+                          <FileImage className="h-6 w-6 text-isx-text3" />
+                          <span className="mt-2 font-mono text-[11px] font-bold text-isx-text2">
+                            {record.error_code
+                              ? ERROR_CODE_META[record.error_code].label
+                              : 'NO IMAGE'}
+                          </span>
+                        </div>
+                      )}
 
-                    <div className="absolute top-2 left-2">
-                      <StatusBadge status={record.status} compact />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3
-                          className="truncate font-mono text-xs font-bold text-isx-text"
-                          title={record.filename}
-                        >
-                          {record.filename}
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onInspectBatch(record.import_id)
-                          }}
-                          className="isx-num shrink-0 border border-isx-line-weak bg-isx-page px-1.5 py-0.5 text-[10px] text-isx-text2 hover:border-isx-signal hover:bg-isx-signal hover:text-isx-on-signal"
-                          title={`核验所属批次 ${record.import_id}`}
-                        >
-                          #{shortUuid(record.import_id)}
-                        </button>
-                      </div>
-
-                      <div className="mt-2.5">
-                        {record.prediction ? (
-                          <MineralPredictionChip prediction={record.prediction} compact />
-                        ) : record.status === 'pending_model' ? (
-                          <div className="border-l-[3px] border-isx-caution bg-isx-page px-2.5 py-1.5 text-[11px] text-isx-text2">
-                            已标准化归档 · 等待模型推理
-                          </div>
-                        ) : record.error_code ? (
-                          <ErrorCodeTag errorCode={record.error_code} />
-                        ) : null}
+                      <div className="absolute top-2 left-2">
+                        <StatusBadge status={record.status} compact />
                       </div>
                     </div>
 
-                    <div className="space-y-2 border-t border-isx-line-weak pt-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <PlateBadge
-                          plate={record.plate_number}
-                          size="xs"
-                          onClick={
-                            record.plate_number
-                              ? () => handleFilterByPlate(record.plate_number!)
-                              : undefined
-                          }
-                        />
-                        <span className="truncate text-xs text-isx-text2">
-                          {record.declarant ?? '—'}
-                        </span>
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-3.5">
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3
+                            className="min-w-0 truncate font-mono text-xs font-bold text-isx-text"
+                            title={record.filename}
+                          >
+                            {record.filename}
+                          </h3>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onInspectBatch(record.import_id)
+                            }}
+                            className="isx-num shrink-0 border border-isx-line-weak bg-isx-page px-1.5 py-0.5 text-[10px] text-isx-text2 hover:border-isx-signal hover:bg-isx-signal hover:text-isx-on-signal"
+                            title={`核验所属批次 ${record.import_id}`}
+                          >
+                            #{shortUuid(record.import_id)}
+                          </button>
+                        </div>
+
+                        <div className="mt-2.5">
+                          {record.prediction ? (
+                            <MineralPredictionChip prediction={record.prediction} compact />
+                          ) : record.status === 'pending_model' ? (
+                            <div className="border-l-[3px] border-isx-caution bg-isx-page px-2.5 py-1.5 text-[11px] text-isx-text2">
+                              已标准化归档 · 等待模型推理
+                            </div>
+                          ) : record.error_code ? (
+                            <ErrorCodeTag errorCode={record.error_code} />
+                          ) : null}
+                        </div>
                       </div>
-                      <div className="isx-readout-meta">
-                        {formatLocalDateTime(record.captured_at)}
+
+                      <div className="space-y-2 border-t border-isx-line-weak pt-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <PlateBadge
+                            plate={record.plate_number}
+                            size="xs"
+                            onClick={
+                              record.plate_number
+                                ? () => handleFilterByPlate(record.plate_number!)
+                                : undefined
+                            }
+                          />
+                          <span
+                            className="min-w-0 truncate text-xs text-isx-text2"
+                            title={record.declarant ?? undefined}
+                          >
+                            {record.declarant ?? '—'}
+                          </span>
+                        </div>
+                        <div className="isx-readout-meta">
+                          {formatLocalDateTime(record.captured_at)}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -623,7 +631,7 @@ export function RecordsArchive({
         {/* Precision Two-Tier Grouped Table View (50-data.md §2) */}
         {page && page.items.length > 0 && viewMode === 'table' && (
           <div className={`isx-card isx-card--flush ${loading ? 'opacity-60' : 'opacity-100'}`}>
-            <div className="overflow-x-auto">
+            <div className="isx-flush-clip overflow-x-auto">
               <table className="isx-table min-w-[920px]">
                 <thead>
                   <tr className="isx-group-row">
@@ -690,7 +698,14 @@ export function RecordsArchive({
                             }
                           />
                         </td>
-                        <td className="text-isx-text2">{record.declarant ?? '—'}</td>
+                        <td className="text-isx-text2">
+                          <span
+                            className="block max-w-[160px] truncate"
+                            title={record.declarant ?? undefined}
+                          >
+                            {record.declarant ?? '—'}
+                          </span>
+                        </td>
                         <td className="num isx-group-sep text-xs text-isx-text2">
                           {formatLocalDateTime(record.captured_at)}
                         </td>

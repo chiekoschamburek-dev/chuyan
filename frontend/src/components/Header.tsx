@@ -59,8 +59,17 @@ export function Header({
         setSettingsOpen(false)
       }
     }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSettingsOpen(false)
+      }
+    }
     document.addEventListener('mousedown', onOutside)
-    return () => document.removeEventListener('mousedown', onOutside)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onOutside)
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [settingsOpen])
 
   const navItems: Array<{
@@ -237,7 +246,7 @@ export function Header({
           </button>
 
           {settingsOpen && (
-            <div className="isx-enter isx-card absolute top-10 right-0 z-40 w-80">
+            <div className="isx-enter isx-card absolute top-full right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))]">
               <div className="flex items-center justify-between border-b border-isx-line pb-2">
                 <div>
                   <span className="isx-micro">SYS-CFG // ENDPOINT</span>

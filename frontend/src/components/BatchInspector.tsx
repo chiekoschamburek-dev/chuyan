@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FileSearch, Search, Trash2 } from 'lucide-react'
 import type { ImportResult, OreRecord } from '../types/api'
 import { ApiError, getImportBatch } from '../lib/api'
@@ -34,6 +34,7 @@ export function BatchInspector({
   const [activeBatch, setActiveBatch] = useState<ImportResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const lookupGenRef = useRef(0)
 
   const lookupBatch = useCallback(
     async (rawId: string) => {
@@ -46,13 +47,16 @@ export function BatchInspector({
         setError('批次 ID 需为标准 UUID 格式（如 550e8400-e29b-41d4-a716-446655440000）')
         return
       }
+      const gen = ++lookupGenRef.current
       setLoading(true)
       setError(null)
       try {
         const result = await getImportBatch(id)
+        if (gen !== lookupGenRef.current) return
         setActiveBatch(result)
         onBatchLoaded(result)
       } catch (err) {
+        if (gen !== lookupGenRef.current) return
         const msg =
           err instanceof ApiError
             ? err.status === 404
@@ -62,7 +66,9 @@ export function BatchInspector({
         setError(msg)
         setActiveBatch(null)
       } finally {
-        setLoading(false)
+        if (gen === lookupGenRef.current) {
+          setLoading(false)
+        }
       }
     },
     [onBatchLoaded],
@@ -89,44 +95,45 @@ export function BatchInspector({
     <div className="isx-enter space-y-6">
       {/* CHY-03 · SEC.A: Batch Lookup Terminal */}
       <section className="isx-panel isx-panel--flush">
-        <div className="isx-hazard-bar flex items-center justify-between border-b border-isx-line px-4 py-1.5 sm:px-6">
-          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-isx-text uppercase">
-            ENDFIELD-CHY // BATCH TRACEABILITY VAULT
-          </span>
-          <span className="isx-readout-meta">
-            {String(recentBatches.length).padStart(2, '0')} LOCAL CACHED
-          </span>
-        </div>
-        <div className="isx-datum-line" />
-
-        <div className="p-4 sm:p-6">
-          <div className="isx-zone-head">
-            <span className="isx-zone-id">CHY-03 · SEC.A</span>
-            <h1 className="isx-zone-title">
-              批次溯源核验 <span>BATCH AUDIT LOOKUP</span>
-            </h1>
-            <span className="isx-zone-count">UUID EXACT QUERY</span>
+        <div className="isx-flush-clip bg-isx-panel">
+          <div className="isx-hazard-bar flex flex-wrap items-center justify-between gap-2 border-b border-isx-line py-1.5 pr-5 pl-4 sm:pr-7 sm:pl-6">
+            <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-isx-text uppercase">
+              ENDFIELD-CHY // BATCH TRACEABILITY VAULT
+            </span>
+            <span className="isx-readout-meta">
+              {String(recentBatches.length).padStart(2, '0')} LOCAL CACHED
+            </span>
           </div>
+          <div className="isx-datum-line" />
 
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-            <p className="max-w-lg text-[13px] leading-[1.45] text-isx-text2">
-              输入完整批次 UUID 调取同批全部矿样的识别结论与异常代码，或从下方近期批次记录快速切换。
-            </p>
+          <div className="p-4 sm:p-6">
+            <div className="isx-zone-head">
+              <span className="isx-zone-id">CHY-03 · SEC.A</span>
+              <h1 className="isx-zone-title">
+                批次溯源核验 <span>BATCH AUDIT LOOKUP</span>
+              </h1>
+              <span className="isx-zone-count">UUID EXACT QUERY</span>
+            </div>
 
-            <form onSubmit={handleSubmit} className="flex w-full max-w-xl items-center gap-2">
-              <input
-                type="text"
-                value={queryId}
-                onChange={(e) => setQueryId(e.target.value)}
-                placeholder="粘贴或输入完整批次 UUID..."
-                className="isx-input isx-input--mono flex-1"
-              />
-              <button type="submit" disabled={loading} className="isx-btn isx-btn--primary shrink-0">
-                <Search className="h-3.5 w-3.5" />
-                <span>{loading ? '调档中...' : '调档 AUDIT'}</span>
-              </button>
-            </form>
-          </div>
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+              <p className="max-w-lg text-[13px] leading-[1.45] text-isx-text2">
+                输入完整批次 UUID 调取同批全部矿样的识别结论与异常代码，或从下方近期批次记录快速切换。
+              </p>
+
+              <form onSubmit={handleSubmit} className="flex w-full max-w-xl items-center gap-2">
+                <input
+                  type="text"
+                  value={queryId}
+                  onChange={(e) => setQueryId(e.target.value)}
+                  placeholder="粘贴或输入完整批次 UUID..."
+                  className="isx-input isx-input--mono min-w-0 flex-1"
+                />
+                <button type="submit" disabled={loading} className="isx-btn isx-btn--primary shrink-0">
+                  <Search className="h-3.5 w-3.5" />
+                  <span>{loading ? '调档中...' : '调档 AUDIT'}</span>
+                </button>
+              </form>
+            </div>
 
           <div className="mt-3">
             <LinearLoader active={loading} label="FETCHING BATCH DOSSIER" />
@@ -181,8 +188,9 @@ export function BatchInspector({
                             e.stopPropagation()
                             onRemoveRecent(item.id)
                           }}
-                          className="p-0.5 text-isx-text3 opacity-0 hover:text-isx-interrupt group-hover:opacity-100"
+                          className="p-0.5 text-isx-text3 hover:text-isx-interrupt focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                           title="从快捷列表移除"
+                          aria-label={`移除快捷批次 ${shortUuid(item.id)}`}
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -219,6 +227,7 @@ export function BatchInspector({
             </div>
           </div>
         )}
+          </div>
         </div>
       </section>
 

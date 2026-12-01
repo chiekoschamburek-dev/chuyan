@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import type { IsxState } from '../lib/isx'
 
@@ -37,6 +38,20 @@ export function TelemetryDrawer({
   onAcknowledgeAll,
   onClose,
 }: TelemetryDrawerProps) {
+  useEffect(() => {
+    if (!open) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open, onClose])
+
   if (!open) return null
 
   const unacked = entries
@@ -135,7 +150,7 @@ export function TelemetryDrawer({
                             {entry.code}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-xs text-isx-text">{entry.message}</p>
+                        <p className="mt-1.5 break-words text-xs text-isx-text">{entry.message}</p>
                       </div>
                       <button
                         type="button"
@@ -178,7 +193,7 @@ export function TelemetryDrawer({
                       <span>{entry.code}</span>
                       <span className="ml-auto text-isx-text3">[ACK]</span>
                     </div>
-                    <p className="mt-1 text-xs text-isx-text2">{entry.message}</p>
+                    <p className="mt-1 break-words text-xs text-isx-text2">{entry.message}</p>
                   </li>
                 ))}
               </ul>

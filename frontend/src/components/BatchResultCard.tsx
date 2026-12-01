@@ -66,8 +66,9 @@ export function BatchResultCard({
 
   return (
     <section className="isx-enter isx-panel isx-panel--flush">
-      {/* Header */}
-      <div className="border-b border-isx-line p-4 sm:p-6">
+      <div className="isx-flush-clip bg-isx-panel">
+        {/* Header */}
+        <div className="border-b border-isx-line p-4 sm:p-6">
         <div className="isx-zone-head">
           <span className="isx-zone-id">{zoneId}</span>
           <h2 className="isx-zone-title">
@@ -79,16 +80,16 @@ export function BatchResultCard({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="isx-micro">BATCH UUID</span>
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+            <span className="isx-micro shrink-0">BATCH UUID</span>
             <button
               type="button"
               onClick={handleCopyId}
-              className="isx-btn isx-btn--sm"
+              className="isx-btn isx-btn--sm max-w-full min-w-0"
               title={`点击复制完整批次 ID：${batch.id}`}
             >
-              <span className="isx-num text-[11px]">{batch.id}</span>
-              <Copy className="h-3 w-3" />
+              <span className="isx-num min-w-0 truncate text-[11px]">{batch.id}</span>
+              <Copy className="h-3 w-3 shrink-0" />
             </button>
           </div>
 
@@ -198,75 +199,79 @@ export function BatchResultCard({
               onClick={() => onOpenRecord(item, filteredItems)}
               className="isx-card isx-card--flush isx-card--interactive group flex cursor-pointer flex-col"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-isx-line-weak bg-[#07090A]">
-                {imgSrc ? (
-                  <>
-                    <img
-                      src={imgSrc}
-                      alt={item.filename}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
-                    />
-                    <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 border border-[#66737B] bg-[#0A0C0E] px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#F2F4F3] uppercase opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-                      <Maximize2 className="h-3 w-3" />
-                      INSPECT
+              <div className="isx-flush-clip flex flex-1 flex-col">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-isx-line-weak bg-[#07090A]">
+                  {imgSrc ? (
+                    <>
+                      <img
+                        src={imgSrc}
+                        alt={item.filename}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
+                      />
+                      <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 border border-[#66737B] bg-[#0A0C0E] px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#F2F4F3] uppercase opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                        <Maximize2 className="h-3 w-3" />
+                        INSPECT
+                      </span>
+                    </>
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center">
+                      <FileImage className="h-6 w-6 text-isx-text3" />
+                      <span className="mt-2 font-mono text-[11px] font-bold text-isx-text2">
+                        {item.error_code ? ERROR_CODE_META[item.error_code].label : 'NO IMAGE'}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="absolute top-2 left-2 flex items-center gap-1">
+                    <span className="isx-num border border-[#262C31] bg-[#0A0C0E] px-1.5 py-0.5 text-[10px] text-[#8B979F]">
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
-                  </>
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center">
-                    <FileImage className="h-6 w-6 text-isx-text3" />
-                    <span className="mt-2 font-mono text-[11px] font-bold text-isx-text2">
-                      {item.error_code ? ERROR_CODE_META[item.error_code].label : 'NO IMAGE'}
-                    </span>
-                  </div>
-                )}
-
-                <div className="absolute top-2 left-2 flex items-center gap-1">
-                  <span className="isx-num border border-[#262C31] bg-[#0A0C0E] px-1.5 py-0.5 text-[10px] text-[#8B979F]">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <StatusBadge status={item.status} compact />
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <p
-                      className="truncate font-mono text-xs font-bold text-isx-text"
-                      title={item.filename}
-                    >
-                      {item.filename}
-                    </p>
-                    <PlateBadge
-                      plate={item.plate_number}
-                      size="xs"
-                      onClick={
-                        item.plate_number && onFilterByPlate
-                          ? () => onFilterByPlate(item.plate_number!)
-                          : undefined
-                      }
-                    />
-                  </div>
-
-                  <div className="mt-3">
-                    {item.prediction ? (
-                      <MineralPredictionChip prediction={item.prediction} compact />
-                    ) : item.status === 'pending_model' ? (
-                      <div className="border-l-[3px] border-isx-caution bg-isx-page px-2.5 py-1.5 text-[11px] text-isx-text2">
-                        已标准化归档 · 等待模型推理
-                      </div>
-                    ) : item.error_code ? (
-                      <ErrorCodeTag errorCode={item.error_code} />
-                    ) : null}
+                    <StatusBadge status={item.status} compact />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-isx-line-weak pt-2 text-[11px] text-isx-text2">
-                  <span className="truncate">{item.declarant ?? '—'}</span>
-                  <span className="isx-num text-[11px] text-isx-text3">
-                    {formatLocalDateTime(item.captured_at)}
-                  </span>
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-3.5">
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <p
+                        className="min-w-0 truncate font-mono text-xs font-bold text-isx-text"
+                        title={item.filename}
+                      >
+                        {item.filename}
+                      </p>
+                      <PlateBadge
+                        plate={item.plate_number}
+                        size="xs"
+                        onClick={
+                          item.plate_number && onFilterByPlate
+                            ? () => onFilterByPlate(item.plate_number!)
+                            : undefined
+                        }
+                      />
+                    </div>
+
+                    <div className="mt-3">
+                      {item.prediction ? (
+                        <MineralPredictionChip prediction={item.prediction} compact />
+                      ) : item.status === 'pending_model' ? (
+                        <div className="border-l-[3px] border-isx-caution bg-isx-page px-2.5 py-1.5 text-[11px] text-isx-text2">
+                          已标准化归档 · 等待模型推理
+                        </div>
+                      ) : item.error_code ? (
+                        <ErrorCodeTag errorCode={item.error_code} />
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-isx-line-weak pt-2 text-[11px] text-isx-text2">
+                    <span className="min-w-0 truncate" title={item.declarant ?? undefined}>
+                      {item.declarant ?? '—'}
+                    </span>
+                    <span className="isx-num shrink-0 text-[11px] text-isx-text3">
+                      {formatLocalDateTime(item.captured_at)}
+                    </span>
+                  </div>
                 </div>
               </div>
             </article>
@@ -279,6 +284,7 @@ export function BatchResultCard({
           NO MATCHING ITEMS IN FILTER // 当前筛选条件下无匹配条目
         </div>
       )}
+      </div>
     </section>
   )
 }

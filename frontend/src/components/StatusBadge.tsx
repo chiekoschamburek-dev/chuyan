@@ -58,7 +58,7 @@ export function ErrorCodeTag({ errorCode }: { errorCode: RecordError }) {
   const meta = ERROR_CODE_META[errorCode]
   return (
     <span
-      className="inline-flex items-center gap-2 border border-isx-line-weak border-l-4 border-l-isx-interrupt bg-isx-page px-2 py-1 text-[11px] text-isx-interrupt"
+      className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 border border-isx-line-weak border-l-4 border-l-isx-interrupt bg-isx-page px-2 py-1 text-[11px] text-isx-interrupt"
       title={meta.detail}
     >
       <span className="font-bold">{meta.label}</span>
@@ -83,7 +83,7 @@ export function PlateBadge({
   size?: 'xs' | 'sm' | 'md'
 }) {
   if (!plate) {
-    return <span className="isx-micro text-isx-text3">NO PLATE</span>
+    return <span className="isx-micro shrink-0 whitespace-nowrap text-isx-text3">NO PLATE</span>
   }
 
   const sizeClass = {
@@ -96,7 +96,9 @@ export function PlateBadge({
   const rest = plate.slice(1)
 
   const inner = (
-    <span className={`inline-flex items-center gap-1 font-mono font-bold text-isx-text ${sizeClass}`}>
+    <span
+      className={`inline-flex items-center gap-1 whitespace-nowrap font-mono font-bold text-isx-text ${sizeClass}`}
+    >
       <span>{province}</span>
       <span className="inline-block h-1 w-1 bg-isx-line" aria-hidden="true" />
       <span className="tracking-[0.08em]">{rest}</span>
@@ -112,14 +114,14 @@ export function PlateBadge({
           onClick()
         }}
         title={`按车牌 ${plate} 检索档案`}
-        className="isx-cut isx-cut--chip isx-card--interactive inline-flex"
+        className="isx-cut isx-cut--chip isx-card--interactive inline-flex shrink-0"
       >
         {inner}
       </button>
     )
   }
 
-  return <span className="isx-cut isx-cut--chip inline-flex">{inner}</span>
+  return <span className="isx-cut isx-cut--chip inline-flex shrink-0">{inner}</span>
 }
 
 /**
@@ -171,9 +173,14 @@ export function MineralPredictionChip({
       )}
 
       {!compact && (
-        <div className="flex items-center justify-between pt-1">
-          <span className="isx-micro">MODEL VER</span>
-          <code className="isx-num text-[11px] text-isx-text2">{prediction.model_version}</code>
+        <div className="flex items-start justify-between gap-3 pt-1">
+          <span className="isx-micro shrink-0 whitespace-nowrap pt-0.5">MODEL VER</span>
+          <code
+            className="min-w-0 break-all text-right font-mono text-[11px] text-isx-text2 [font-variant-numeric:tabular-nums]"
+            title={prediction.model_version}
+          >
+            {prediction.model_version}
+          </code>
         </div>
       )}
     </div>

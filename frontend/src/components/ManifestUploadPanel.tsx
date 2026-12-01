@@ -217,7 +217,9 @@ export function ManifestUploadPanel({
                 <div className="mx-auto flex h-9 w-9 items-center justify-center bg-isx-signal text-isx-on-signal">
                   <FileText className="h-5 w-5" />
                 </div>
-                <p className="font-mono text-sm font-bold text-isx-text">{manifestFile.name}</p>
+                <p className="break-all font-mono text-sm font-bold text-isx-text">
+                  {manifestFile.name}
+                </p>
                 <p className="isx-readout-meta">
                   {formatBytes(manifestFile.size)} · {parsedManifest?.rows.length ?? 0} ROWS
                 </p>
@@ -340,7 +342,8 @@ export function ManifestUploadPanel({
       {/* SEC.C: Pre-flight Reconciliation Table */}
       {(manifestFile || imageFiles.length > 0) && (
         <section className="isx-card isx-card--flush">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-isx-line px-4 py-3">
+          <div className="isx-flush-clip bg-isx-panel">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-isx-line px-4 py-3">
             <div className="flex flex-wrap items-center gap-3">
               <span className="isx-zone-id">CHY-01 · SEC.C</span>
               <h2 className="isx-zone-title">
@@ -381,7 +384,14 @@ export function ManifestUploadPanel({
                     const meta = PREFLIGHT_META[entry.state]
                     return (
                       <tr key={entry.filename}>
-                        <td className="isx-num font-bold text-isx-text">{entry.filename}</td>
+                        <td className="isx-num font-bold text-isx-text">
+                          <span
+                            className="block max-w-[240px] truncate"
+                            title={entry.filename}
+                          >
+                            {entry.filename}
+                          </span>
+                        </td>
                         <td className="text-isx-text2">{entry.csvRow?.declarant || '—'}</td>
                         <td>
                           {entry.csvRow?.plate_number ? (
@@ -496,6 +506,7 @@ export function ManifestUploadPanel({
                 </div>
               </div>
             )}
+          </div>
           </div>
         </section>
       )}

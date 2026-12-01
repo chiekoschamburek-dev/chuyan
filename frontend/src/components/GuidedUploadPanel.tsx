@@ -303,8 +303,8 @@ export function GuidedUploadPanel({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="md:col-span-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
+          <div className="min-w-0 xl:col-span-3">
             <label className="isx-label">DECLARANT / 申报人</label>
             <input
               type="text"
@@ -315,10 +315,10 @@ export function GuidedUploadPanel({
             />
           </div>
 
-          <div className="md:col-span-4">
-            <div className="flex items-baseline justify-between">
+          <div className="min-w-0 xl:col-span-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <label className="isx-label">PLATE NUMBER / 车牌号</label>
-              <span className="isx-micro">AUTO UPPER</span>
+              <span className="isx-micro shrink-0">AUTO UPPER</span>
             </div>
             <input
               type="text"
@@ -341,13 +341,13 @@ export function GuidedUploadPanel({
             </div>
           </div>
 
-          <div className="md:col-span-3">
-            <div className="flex items-baseline justify-between">
+          <div className="min-w-0 xl:col-span-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <label className="isx-label">CAPTURED AT / 采集时间</label>
               <button
                 type="button"
                 onClick={() => setBatchCapturedLocal(toDatetimeLocalValue())}
-                className="isx-micro px-1 py-0.5 text-isx-text underline decoration-isx-line underline-offset-4 hover:bg-isx-signal hover:text-isx-on-signal hover:no-underline"
+                className="isx-micro shrink-0 px-1 py-0.5 text-isx-text underline decoration-isx-line underline-offset-4 hover:bg-isx-signal hover:text-isx-on-signal hover:no-underline"
               >
                 NOW
               </button>
@@ -361,7 +361,7 @@ export function GuidedUploadPanel({
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="min-w-0 xl:col-span-2">
             <label className="isx-label">TIMEZONE / 时区</label>
             <select
               value={timezoneOffset}
@@ -415,61 +415,65 @@ export function GuidedUploadPanel({
           }}
         />
 
-        {/* Bay Apron Header */}
-        <div className="isx-hazard-bar flex items-center justify-between border-b border-isx-line-weak px-4 py-1.5">
-          <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-isx-text2 uppercase">
-            INTAKE BAY // CHY-01-B
-          </span>
-          <span
-            className={`font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
-              isDragging
-                ? 'bg-isx-signal px-1.5 py-0.5 text-isx-on-signal'
-                : 'text-isx-text2'
-            }`}
-          >
-            {isDragging
-              ? 'DROP TO LOCK PAYLOAD'
-              : items.length > 0
-                ? `${String(items.length).padStart(2, '0')} / 20 STAGED`
-                : 'STANDBY // READY'}
-          </span>
-        </div>
-
-        <div
-          className={`isx-tech-grid relative m-3 flex flex-col items-center justify-center border border-dashed text-center ${
-            isDragging ? 'border-isx-signal bg-isx-raised' : 'border-isx-line'
-          } ${items.length > 0 ? 'px-4 py-6' : 'px-6 py-12'}`}
-        >
-          {/* Corner Registration Crosshairs (+) */}
-          <span className="pointer-events-none absolute top-1 left-2 font-mono text-[10px] text-isx-text3">
-            +
-          </span>
-          <span className="pointer-events-none absolute top-1 right-2 font-mono text-[10px] text-isx-text3">
-            +
-          </span>
-          <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[10px] text-isx-text3">
-            +
-          </span>
-          <span className="pointer-events-none absolute right-2 bottom-1 font-mono text-[10px] text-isx-text3">
-            +
-          </span>
-
-          <div className="flex h-10 w-10 items-center justify-center border border-isx-line bg-isx-page text-isx-text">
-            <ImagePlus className="h-5 w-5" />
+        <div className="isx-flush-clip">
+          {/* Bay Apron Header */}
+          <div className="isx-hazard-bar flex items-center justify-between gap-2 border-b border-isx-line-weak py-1.5 pr-5 pl-4">
+            <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-isx-text2 uppercase">
+              INTAKE BAY // CHY-01-B
+            </span>
+            <span
+              className={`font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
+                isDragging
+                  ? 'bg-isx-signal px-1.5 py-0.5 text-isx-on-signal'
+                  : 'text-isx-text2'
+              }`}
+            >
+              {isDragging
+                ? 'DROP TO LOCK PAYLOAD'
+                : items.length > 0
+                  ? `${String(items.length).padStart(2, '0')} / 20 STAGED`
+                  : 'STANDBY // READY'}
+            </span>
           </div>
-          <p className="mt-3 text-[13px] font-bold text-isx-text">
-            拖拽矿石样本影像至此投料舱，或点击选择本地文件
-          </p>
-          <p className="isx-readout-meta mt-1.5">
-            FORMAT: JPEG / PNG / WEBP / BMP · SINGLE ≤ {MAX_IMAGE_MIB} MIB &amp; {MAX_IMAGE_MEGAPIXELS} MP · MAX 20 ITEMS / BATCH
-          </p>
+
+          <div
+            className={`isx-tech-grid relative m-3 flex flex-col items-center justify-center border border-dashed text-center ${
+              isDragging ? 'border-isx-signal bg-isx-raised' : 'border-isx-line'
+            } ${items.length > 0 ? 'px-4 py-6' : 'px-6 py-12'}`}
+          >
+            {/* Corner Registration Crosshairs (+) */}
+            <span className="pointer-events-none absolute top-1 left-2 font-mono text-[10px] text-isx-text3">
+              +
+            </span>
+            <span className="pointer-events-none absolute top-1 right-2 font-mono text-[10px] text-isx-text3">
+              +
+            </span>
+            <span className="pointer-events-none absolute bottom-1 left-2 font-mono text-[10px] text-isx-text3">
+              +
+            </span>
+            <span className="pointer-events-none absolute right-2 bottom-1 font-mono text-[10px] text-isx-text3">
+              +
+            </span>
+
+            <div className="flex h-10 w-10 items-center justify-center border border-isx-line bg-isx-page text-isx-text">
+              <ImagePlus className="h-5 w-5" />
+            </div>
+            <p className="mt-3 text-[13px] font-bold text-isx-text">
+              拖拽矿石样本影像至此投料舱，或点击选择本地文件
+            </p>
+            <p className="isx-readout-meta mt-1.5">
+              FORMAT: JPEG / PNG / WEBP / BMP · SINGLE ≤ {MAX_IMAGE_MIB} MIB &amp;{' '}
+              {MAX_IMAGE_MEGAPIXELS} MP · MAX 20 ITEMS / BATCH
+            </p>
+          </div>
         </div>
       </div>
 
       {/* SEC.C: Staged Queue */}
       {items.length > 0 && (
         <section className="isx-card isx-card--flush">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-isx-line px-4 py-3">
+          <div className="isx-flush-clip bg-isx-panel">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-isx-line px-4 py-3">
             <div className="flex flex-wrap items-center gap-3">
               <span className="isx-zone-id">CHY-01 · SEC.C</span>
               <h2 className="isx-zone-title">
@@ -558,14 +562,14 @@ export function GuidedUploadPanel({
                   </div>
 
                   {/* Inline Editable Fields */}
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:col-span-7">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 lg:col-span-7">
                     <input
                       type="text"
                       value={item.declarant}
                       onChange={(e) => updateItem(item.key, { declarant: e.target.value })}
                       placeholder="申报人*"
                       aria-label={`${item.file.name} 申报人`}
-                      className={`isx-input ${!item.declarant.trim() ? 'isx-input--caution' : ''}`}
+                      className={`isx-input sm:col-span-4 ${!item.declarant.trim() ? 'isx-input--caution' : ''}`}
                     />
                     <input
                       type="text"
@@ -575,7 +579,7 @@ export function GuidedUploadPanel({
                       }
                       placeholder="车牌号* 京A12345"
                       aria-label={`${item.file.name} 车牌号`}
-                      className={`isx-input isx-input--mono ${
+                      className={`isx-input isx-input--mono sm:col-span-3 ${
                         !item.plateNumber.trim() ? 'isx-input--caution' : ''
                       }`}
                     />
@@ -585,7 +589,7 @@ export function GuidedUploadPanel({
                       value={item.capturedLocal}
                       onChange={(e) => updateItem(item.key, { capturedLocal: e.target.value })}
                       aria-label={`${item.file.name} 采集时间`}
-                      className={`isx-input isx-input--mono ${
+                      className={`isx-input isx-input--mono sm:col-span-5 ${
                         !item.capturedLocal.trim() ? 'isx-input--caution' : ''
                       }`}
                     />
@@ -667,6 +671,7 @@ export function GuidedUploadPanel({
                 </div>
               </div>
             )}
+          </div>
           </div>
         </section>
       )}

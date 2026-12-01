@@ -308,7 +308,7 @@ export function App() {
               >
                 {hudState.peak} · {hudState.lastEvent.code}
               </span>
-              <span className="text-xs text-isx-text">{hudState.lastEvent.message}</span>
+              <span className="min-w-0 break-words text-xs text-isx-text">{hudState.lastEvent.message}</span>
               <span className="isx-readout-meta ml-auto hidden sm:inline">
                 LATCHED {hudState.lastEvent.at}
               </span>
