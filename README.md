@@ -56,6 +56,10 @@ ore-01.png,示例申报人,京A12345,2026-11-29T10:00:00+08:00
 
 使用自备权重时，可通过 `CHUYAN_MODEL_PATH` 指定模型文件，类别表默认取模型同目录的 `class_dict.csv`，也可用 `CHUYAN_MODEL_CLASS_DICT` 显式指定。开发待模型流程时，可只安装 `backend/requirements.txt`，跳过下载步骤并使用全新的检出目录。
 
+## 训练流程
+
+`training/` 保存矿种识别模型的训练流程：`train_minet_v2.py` 在 Minet v2 数据集上微调 DenseNet-201，可在 Kaggle 或本地运行。Hugging Face 上的 `DenseNet_201-minerals-0.93-inference.h5` 由该流程的一次训练经 `export_inference_model.py` 导出，指标记录在 `training/runs/densenet201-minet-v2-0.93/`。运行方式与训练配置见 [training/README.md](training/README.md)。
+
 ## 测试
 
 ```powershell

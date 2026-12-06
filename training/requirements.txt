@@ -1,0 +1,5 @@
+# 与 backend/requirements-model.txt 的版本保持一致，产出的权重才能被后端加载
+tensorflow==2.20.0
+keras==3.13.2
+pandas
+scikit-learn
