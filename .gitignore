@@ -8,3 +8,9 @@ frontend/node_modules/
 frontend/dist/
 frontend/.vite/
 
+# 训练产物：权重发布在 Hugging Face，不入库
+training/output/
+minet_v2_output/
+spotcheck/
+*.h5
+*.keras

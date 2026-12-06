@@ -1,0 +1,13 @@
+              precision    recall  f1-score   support
+
+     biotite     0.9412    0.9720    0.9563       214
+     bornite     0.9275    0.7619    0.8366        84
+ chrysocolla     0.8509    0.8981    0.8739       108
+   malachite     0.9550    0.9550    0.9550       200
+   muscovite     0.8689    0.7681    0.8154        69
+      pyrite     0.9515    0.9954    0.9730       217
+      quartz     0.9578    0.9578    0.9578       237
+
+    accuracy                         0.9353      1129
+   macro avg     0.9218    0.9012    0.9097      1129
+weighted avg     0.9350    0.9353    0.9342      1129

@@ -1,0 +1,2 @@
+# 训练记录按原始字节保存：class_dict.csv 的 SHA-256 与 backend/download_model.py 中的校验值一致
+training/runs/** -text

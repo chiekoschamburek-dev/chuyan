@@ -1,0 +1,32 @@
+{
+  "model": "DenseNet201",
+  "dataset": "Minet v2 (5,640 images, 7 classes)",
+  "test_accuracy": 0.9353410097431355,
+  "test_errors": 73,
+  "test_samples": 1129,
+  "classes": [
+    "biotite",
+    "bornite",
+    "chrysocolla",
+    "malachite",
+    "muscovite",
+    "pyrite",
+    "quartz"
+  ],
+  "class_indices": {
+    "biotite": 0,
+    "bornite": 1,
+    "chrysocolla": 2,
+    "malachite": 3,
+    "muscovite": 4,
+    "pyrite": 5,
+    "quartz": 6
+  },
+  "saved_model": "DenseNet_201-minerals-0.93.h5",
+  "img_size": [
+    224,
+    224
+  ],
+  "scale_by": 1,
+  "offset": 0
+}
